@@ -28,3 +28,4 @@ Entram aqui prompts relacionados a:
 - [migracao-forge-diagnostico](./migracao-forge-diagnostico/) — Primeiro elo da cadeia de migração batch para event-driven, diagnostica o estado atual do pipeline, os acoplamentos e os riscos.
 - [migracao-forge-plano](./migracao-forge-plano/) — Segundo elo da cadeia, transforma o diagnóstico em um plano de migração incremental com critérios de avanço e de volta atrás.
 - [migracao-forge-detalhamento](./migracao-forge-detalhamento/) — Terceiro elo da cadeia, detalha cada etapa do plano em passos executáveis com verificação e reversão.
+- [networkpolicy-sentinel](./networkpolicy-sentinel/) — Recebe uma NetworkPolicy permissiva, as regras do padrão e o mapa de serviços e devolve a versão corrigida com default-deny.
