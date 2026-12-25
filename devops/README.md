@@ -21,4 +21,4 @@ Entram aqui prompts relacionados a:
 
 ## Prompts
 
-_Nenhum prompt cadastrado ainda._
+- [triagem-de-pods](./triagem-de-pods/) — Recebe um snapshot do Kubernetes e devolve a triagem dos pods problemáticos com causa provável e próxima ação.
