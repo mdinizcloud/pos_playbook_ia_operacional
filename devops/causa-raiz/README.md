@@ -1,11 +1,11 @@
 ---
 nome: Análise de causa-raiz de degradação
 descricao: Cruza configuração, métricas e logs de um sistema e chega à causa-raiz de uma degradação, separando causa de consequência
-versao: 1.0.0
+versao: 1.0.1
 tags: [causa-raiz, incidente, elasticsearch, sre]
 inputs:
   - nome: config
-    descricao: Arquivo de configuração do sistema (ex.: yaml do cluster) versionado no repositório de infra
+    descricao: Arquivo de configuração do sistema (por exemplo, o yaml do cluster) versionado no repositório de infra
   - nome: metricas
     descricao: Série de métricas do período da degradação (tabela com timestamp e valores)
   - nome: logs
