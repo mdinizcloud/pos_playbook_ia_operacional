@@ -34,6 +34,7 @@ Pipelines de CI/CD, containers, orquestração, infraestrutura como código, obs
 - [decisao-de-backpressure](./devops/decisao-de-backpressure/) — Compara estratégias de backpressure para um barramento ou fila sob sobrecarga e recomenda uma, pesando prós, contras e restrições.
 - [migracao-forge-diagnostico](./devops/migracao-forge-diagnostico/) — Primeiro elo da cadeia de migração batch para event-driven, diagnostica o estado atual do pipeline, os acoplamentos e os riscos.
 - [migracao-forge-plano](./devops/migracao-forge-plano/) — Segundo elo da cadeia, transforma o diagnóstico em um plano de migração incremental com critérios de avanço e de volta atrás.
+- [migracao-forge-detalhamento](./devops/migracao-forge-detalhamento/) — Terceiro elo da cadeia, detalha cada etapa do plano em passos executáveis com verificação e reversão.
 
 ### [Produtividade](./produtividade/)
 
