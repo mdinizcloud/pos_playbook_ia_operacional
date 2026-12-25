@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Propósito do repositório
 
-Catálogo de prompts em Markdown organizados por categoria / área de domínio. Não há código executável, build, testes ou pipeline — é um repositório documental cuja qualidade é medida pela clareza dos prompts e pela consistência da estrutura.
+Catálogo de prompts em Markdown organizados por categoria / área de domínio. Não há código de aplicação nem build. Cada prompt do playbook de IA operacional tem um `promptfooconfig.yaml` com os testes dele, e o pipeline em `.github/workflows/avaliacao-prompts.yml` roda esses testes a cada alteração. A qualidade é medida pela clareza dos prompts, pela consistência da estrutura e pelos testes.
 
 Compõe o material dos projetos da pós-graduação em AIOps e Inteligência Artificial com Engenharia Cloud ([pos.veronez.io/pos-aiops](https://pos.veronez.io/pos-aiops/)) — decisões de escopo e convenções devem considerar esse uso didático.
 
@@ -15,7 +15,10 @@ Compõe o material dos projetos da pós-graduação em AIOps e Inteligência Art
   <nome-do-prompt>/
     prompt.md    # o prompt em si (conteúdo que será copiado/usado)
     README.md    # metadados e documentação do prompt
+    promptfooconfig.yaml  # testes do prompt (promptfoo), quando o prompt já está coberto
 ```
+
+As entregas do desafio (execução e curadoria de cada checkpoint) ficam em `checkpoint_NN/`, fora das categorias.
 
 Regras:
 - **Categoria** = pasta na raiz (ex.: `engenharia-software/`, `escrita/`, `analise-dados/`). Uma categoria por área de domínio; não aninhar categorias.
@@ -77,6 +80,12 @@ Sempre que um prompt ou uma categoria for **incluído ou alterado**, revisar e a
 4. **`README.md` do prompt** — manter objetivo, exemplo de uso e limitações alinhados ao conteúdo atual de `prompt.md`; garantir que o frontmatter esteja idêntico ao do `prompt.md`.
 
 A revisão da documentação faz parte da mesma entrega que a mudança do prompt — não deve ficar para depois.
+
+## Testes e pipeline
+
+- Todo prompt novo ou alterado precisa de `promptfooconfig.yaml` na pasta dele, com `file://prompt.md` no `prompts:` (o caminho é relativo à pasta do config).
+- Mudança em `prompt.md` incrementa o campo `versao` nos dois arquivos (`prompt.md` e `README.md`).
+- Segredos dos provedores ficam nos secrets do repositório (`DASHSCOPE_API_KEY`), nunca nos arquivos.
 
 ## Git
 

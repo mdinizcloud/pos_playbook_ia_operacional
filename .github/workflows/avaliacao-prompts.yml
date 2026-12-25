@@ -1,0 +1,124 @@
+name: Avaliação dos prompts
+
+on:
+  pull_request:
+    paths:
+      - "devops/**"
+      - ".github/workflows/avaliacao-prompts.yml"
+  push:
+    branches: [main]
+    paths:
+      - "devops/**"
+      - ".github/workflows/avaliacao-prompts.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: avaliacao-prompts-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+env:
+  PROMPTFOO_VERSION: "0.121.17"
+  PROMPTFOO_DISABLE_TELEMETRY: "1"
+  PROMPTFOO_DISABLE_SHARING: "1"
+  PROMPTFOO_DISABLE_UPDATE: "1"
+
+jobs:
+  selecionar:
+    name: Selecionar prompts
+    runs-on: ubuntu-latest
+    outputs:
+      prompts: ${{ steps.escolher.outputs.prompts }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - id: escolher
+        env:
+          EVENTO: ${{ github.event_name }}
+          BASE: ${{ github.base_ref }}
+        run: |
+          todos=$(for d in devops/*/; do [ -f "$d/promptfooconfig.yaml" ] && basename "$d"; done)
+          if [ "$EVENTO" = "pull_request" ]; then
+            git fetch --no-tags origin "$BASE"
+            mudou_workflow=$(git diff --name-only "origin/$BASE"...HEAD -- .github/workflows | wc -l)
+            if [ "$mudou_workflow" -eq 0 ]; then
+              alterados=$(git diff --name-only "origin/$BASE"...HEAD -- devops | cut -d/ -f2 | sort -u)
+              selecionados=$(for p in $alterados; do echo "$todos" | grep -qx "$p" && echo "$p"; done)
+            else
+              selecionados="$todos"
+            fi
+          else
+            selecionados="$todos"
+          fi
+          json=$(echo "$selecionados" | sed '/^$/d' | jq -R . | jq -sc .)
+          echo "Prompts a avaliar: $json"
+          echo "prompts=$json" >> "$GITHUB_OUTPUT"
+
+  avaliar:
+    name: Avaliar ${{ matrix.prompt }}
+    needs: selecionar
+    if: needs.selecionar.outputs.prompts != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        prompt: ${{ fromJson(needs.selecionar.outputs.prompts) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Rodar promptfoo eval
+        env:
+          DASHSCOPE_API_KEY: ${{ secrets.DASHSCOPE_API_KEY }}
+        run: |
+          npx --yes "promptfoo@${PROMPTFOO_VERSION}" eval \
+            -c "devops/${{ matrix.prompt }}/promptfooconfig.yaml" \
+            --no-cache --no-progress-bar --no-table \
+            -o "resultado-${{ matrix.prompt }}.json"
+
+      - name: Resumo do prompt
+        if: always()
+        run: |
+          [ -f "resultado-${{ matrix.prompt }}.json" ] && python3 .github/scripts/resumo.py . >> "$GITHUB_STEP_SUMMARY" || echo "Sem resultado para ${{ matrix.prompt }}" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resultado-${{ matrix.prompt }}
+          path: resultado-${{ matrix.prompt }}.json
+
+  comentar:
+    name: Comentar resultado no PR
+    needs: avaliar
+    if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && needs.avaliar.result != 'skipped'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: resultado-*
+          path: resultados
+          merge-multiple: true
+
+      - name: Montar comentário
+        run: python3 .github/scripts/resumo.py resultados > comentario.md
+
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: fs.readFileSync('comentario.md', 'utf8'),
+            });
