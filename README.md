@@ -32,6 +32,7 @@ Pipelines de CI/CD, containers, orquestração, infraestrutura como código, obs
 - [nota-de-triagem](./devops/nota-de-triagem/) — Transforma um alerta cru do Sentinel em uma nota de triagem padronizada de 5 campos.
 - [causa-raiz](./devops/causa-raiz/) — Cruza configuração, métricas e logs de um sistema e chega à causa-raiz de uma degradação, separando causa de consequência.
 - [decisao-de-backpressure](./devops/decisao-de-backpressure/) — Compara estratégias de backpressure para um barramento ou fila sob sobrecarga e recomenda uma, pesando prós, contras e restrições.
+- [migracao-forge-diagnostico](./devops/migracao-forge-diagnostico/) — Primeiro elo da cadeia de migração batch para event-driven, diagnostica o estado atual do pipeline, os acoplamentos e os riscos.
 
 ### [Produtividade](./produtividade/)
 
