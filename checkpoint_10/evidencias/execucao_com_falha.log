@@ -1,0 +1,6 @@
+Results:
+  0 passed (0%)
+  ✗ 6 failed (100%)
+  0 errors (0%)
+Duration: 4s (concurrency: 4)
+##[error]Process completed with exit code 100.

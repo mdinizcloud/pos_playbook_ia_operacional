@@ -1,0 +1,26 @@
+echo "Prompts a avaliar: $json"
+Prompts a avaliar: ["causa-raiz","decisao-de-backpressure","migracao-forge-detalhamento","migracao-forge-diagnostico","migracao-forge-plano","networkpolicy-sentinel","nota-de-triagem","triagem-de-pods"]
+Results:
+  ✓ 1 passed (100%)
+  0 failed (0%)
+Results:
+  ✓ 1 passed (100%)
+  0 failed (0%)
+Results:
+  ✓ 1 passed (100%)
+  0 failed (0%)
+Results:
+  ✓ 6 passed (100%)
+  0 failed (0%)
+Results:
+  ✓ 1 passed (100%)
+  0 failed (0%)
+Results:
+  ✓ 1 passed (100%)
+  0 failed (0%)
+Results:
+  ✓ 1 passed (100%)
+  0 failed (0%)
+Results:
+  ✓ 3 passed (100%)
+  0 failed (0%)
