@@ -1,7 +1,7 @@
 ---
 nome: Nota de triagem de alerta
 descricao: Transforma um alerta cru do Sentinel em uma nota de triagem padronizada de 5 campos
-versao: 1.0.0
+versao: 1.0.1
 tags: [alerta, triagem, plantao, sre]
 inputs:
   - nome: alerta_cru

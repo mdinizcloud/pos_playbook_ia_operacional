@@ -1,7 +1,7 @@
 ---
 nome: Triagem de pods do cluster
 descricao: Recebe um snapshot do Kubernetes e devolve a triagem dos pods problemáticos com causa provável e próxima ação
-versao: 1.0.0
+versao: 1.0.1
 tags: [kubernetes, sre, triagem, plantao]
 inputs:
   - nome: snapshot
@@ -31,9 +31,9 @@ Formato da resposta, legível e sem despejar a saída crua do kubectl:
 **Pods com problema** (omita esta seção se não houver nenhum), um bloco por pod:
 - **Pod:** nome completo
 - **Estado:** o que o kubectl mostra
-- **Causa provável:** explicação com a evidência
-- **Ação recomendada:** passos para o plantão
+- **Causa provável:** no máximo 2 frases, com a evidência
+- **Ação recomendada:** no máximo 3 passos, de uma linha cada, em ordem de execução
 
 **Pods saudáveis:** uma única linha com os nomes, sem comentários.
 
-Seja direto e objetivo.
+Seja direto e conciso: sem introdução, sem repetir a saída do kubectl e sem seções além das listadas.

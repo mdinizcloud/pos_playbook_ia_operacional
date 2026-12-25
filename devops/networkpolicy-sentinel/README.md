@@ -1,7 +1,7 @@
 ---
 nome: NetworkPolicy endurecida do Sentinel
 descricao: Recebe uma NetworkPolicy permissiva, as regras do padrão e o mapa de serviços e devolve a versão corrigida com default-deny
-versao: 1.0.0
+versao: 1.0.1
 tags: [kubernetes, networkpolicy, seguranca, hardening]
 inputs:
   - nome: manifesto_permissivo

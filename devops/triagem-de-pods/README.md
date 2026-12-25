@@ -1,7 +1,7 @@
 ---
 nome: Triagem de pods do cluster
 descricao: Recebe um snapshot do Kubernetes e devolve a triagem dos pods problemáticos com causa provável e próxima ação
-versao: 1.0.0
+versao: 1.0.1
 tags: [kubernetes, sre, triagem, plantao]
 inputs:
   - nome: snapshot

@@ -1,7 +1,7 @@
 ---
 nome: Nota de triagem de alerta
 descricao: Transforma um alerta cru do Sentinel em uma nota de triagem padronizada de 5 campos
-versao: 1.0.0
+versao: 1.0.1
 tags: [alerta, triagem, plantao, sre]
 inputs:
   - nome: alerta_cru
@@ -40,6 +40,7 @@ ESCALAR PARA: @search-infra se p99 não cair em 15min
 Regras:
 - Cada campo cabe em uma linha curta. A nota inteira tem no máximo 8 linhas.
 - Use só o que o alerta informa. Não invente números, horários nem nomes que não aparecem nele. Quando a causa não estiver clara, escreva a hipótese como hipótese.
+- Os exemplos mostram só o formato. Não copie limiares, números, horários nem nomes deles: use os valores do alerta cru. Só cite um limiar se ele aparecer no alerta.
 - O campo ESCALAR PARA sempre tem um handle no formato @palavra e uma condição de tempo. Use o handle do time dono do sistema: Relay é @relay-core, Forge é @data-platform e Cerebro é @search-infra. Para um sistema que não está nessa lista, monte o handle como @nome-do-sistema-core, em minúsculas.
 - Escreva em português, mantendo termos técnicos e nomes de sistemas como no alerta.
 
