@@ -1,7 +1,7 @@
 ---
 nome: Diagnóstico para migração de lote para eventos
 descricao: Primeiro elo da cadeia de migração batch para event-driven, diagnostica o estado atual do pipeline, os acoplamentos e os riscos
-versao: 1.0.0
+versao: 1.0.1
 tags: [migracao, pipeline, event-driven, diagnostico]
 inputs:
   - nome: estado_atual

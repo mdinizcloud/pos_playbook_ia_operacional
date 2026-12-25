@@ -1,7 +1,7 @@
 ---
 nome: Diagnóstico para migração de lote para eventos
 descricao: Primeiro elo da cadeia de migração batch para event-driven, diagnostica o estado atual do pipeline, os acoplamentos e os riscos
-versao: 1.0.0
+versao: 1.0.1
 tags: [migracao, pipeline, event-driven, diagnostico]
 inputs:
   - nome: estado_atual
@@ -31,7 +31,7 @@ Quem consome o quê e com que expectativa de atualização. Para cada dependente
 Os pontos frágeis informados e outros que você deduzir dos dados (marque como dedução). Cada item com a consequência e a gravidade (alta, média ou baixa).
 
 ## Etapas que podem ser migradas independentemente
-Quais partes do pipeline podem mudar sem arrastar as outras, e quais precisam mudar juntas e por quê.
+Quais partes do pipeline podem mudar sem arrastar as outras, e quais precisam mudar juntas e por quê. Não sugira ordem, sequência nem prioridade de migração: isso é do plano, no passo seguinte.
 
 ## Lacunas de informação
 O que falta saber para planejar com segurança (por exemplo, volumes, SLAs dos dependentes, idempotência das etapas).
