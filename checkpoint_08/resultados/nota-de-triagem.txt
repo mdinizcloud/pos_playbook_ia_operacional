@@ -1,0 +1,30 @@
+$ promptfoo eval -c devops/nota-de-triagem/promptfooconfig.yaml --no-cache
+Cache is disabled.
+Starting evaluation eval-l8X-2026-12-25T13:34:40
+Running 6 test cases (up to 4 at a time)...
+✓ Eval complete (ID: eval-l8X-2026-12-25T13:34:40)
+
+
+Total Tokens: 5,805
+  Eval: 5,805 (5,171 prompt, 634 completion)
+
+Results:
+  ✓ 6 passed (100%)
+  0 failed (0%)
+  0 errors (0%)
+Duration: 4s (concurrency: 4)
+
+
+Resultado por teste (extraído do JSON gravado pelo promptfoo):
+- Alerta 1 - Sentinel autoscaler no máximo         | deepseek-v4-flash-0731 (DeepSeek)  | PASS |  2956 ms | US$ 0.00017
+- Alerta 1 - Sentinel autoscaler no máximo         | qwen3.8-flash (Alibaba)            | PASS |  3054 ms | US$ 0.00009
+- Alerta 2 - Relay rejeitando ingestão             | deepseek-v4-flash-0731 (DeepSeek)  | PASS |  2362 ms | US$ 0.00015
+- Alerta 2 - Relay rejeitando ingestão             | qwen3.8-flash (Alibaba)            | PASS |  2896 ms | US$ 0.00008
+- Alerta 3 - Forge com lag de consumer             | deepseek-v4-flash-0731 (DeepSeek)  | PASS |  1293 ms | US$ 0.00015
+- Alerta 3 - Forge com lag de consumer             | qwen3.8-flash (Alibaba)            | PASS |  1755 ms | US$ 0.00008
+
+[deepseek-v4-flash-0731 (DeepSeek)]
+ALERTA: Relay - taxa de rejeição de ingestão em 6% por 8min
+
+[qwen3.8-flash (Alibaba)]
+ALERTA: Relay - taxa de rejeição de ingestão acima de 6% por 8min

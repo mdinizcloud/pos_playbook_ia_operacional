@@ -1,0 +1,64 @@
+description: Testes determinísticos da nota de triagem (formato, handle, concisão, latência e custo)
+prompts:
+  - file://prompt.md
+providers:
+  # O id "gpt-4o-mini" existe só para o promptfoo calcular o custo (assert cost); o modelo
+  # realmente chamado é o do campo "model" no passthrough, com o preço dele em inputCost/outputCost.
+  - id: openai:chat:gpt-4o-mini
+    label: qwen3.8-flash (Alibaba)
+    config:
+      apiBaseUrl: https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1
+      apiKeyEnvar: DASHSCOPE_API_KEY
+      passthrough:
+        model: qwen3.8-flash
+        enable_thinking: false
+      inputCost: 0.00000005
+      outputCost: 0.0000004
+  - id: openai:chat:gpt-4o-mini
+    label: deepseek-v4-flash-0731 (DeepSeek)
+    config:
+      apiBaseUrl: https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1
+      apiKeyEnvar: DASHSCOPE_API_KEY
+      passthrough:
+        model: deepseek-v4-flash-0731
+        thinking:
+          type: disabled
+      inputCost: 0.00000014
+      outputCost: 0.00000028
+defaultTest:
+  assert:
+    - type: contains
+      value: "ALERTA:"
+    - type: contains
+      value: "IMPACTO:"
+    - type: contains
+      value: "HIPÓTESE INICIAL:"
+    - type: contains
+      value: "AÇÃO IMEDIATA:"
+    - type: contains
+      value: "ESCALAR PARA:"
+    - type: regex
+      value: "ESCALAR PARA:.*@\\w+"
+    - type: javascript
+      value: "output.trim().split('\\n').length <= 8"
+    - type: latency
+      threshold: 5000
+    - type: cost
+      threshold: 0.01
+tests:
+  - description: Alerta 1 - Sentinel autoscaler no máximo
+    vars:
+      alerta_cru: |
+        2026-05-12 14:02:09 UTC [Sentinel] autoscaler hit max replicas (60/60) on sentinel-api,
+        queue depth on Relay growing 2k/min, CPU avg 88%, tenant stark-industries
+        sending 4x baseline volume after onboarding new region
+  - description: Alerta 2 - Relay rejeitando ingestão
+    vars:
+      alerta_cru: |
+        2026-05-13 03:11:00 UTC [Relay] ingest reject rate 6% for 8min, tenant wakanda-systems,
+        buffer saturated after deploy 02:55
+  - description: Alerta 3 - Forge com lag de consumer
+    vars:
+      alerta_cru: |
+        2026-05-13 11:40:22 UTC [Forge] consumer lag 9min and climbing, batch forge-batch-ingest
+        delayed after previous job failure, downstream Sentinel starting to lag

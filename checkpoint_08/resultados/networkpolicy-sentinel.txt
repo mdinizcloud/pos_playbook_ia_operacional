@@ -1,0 +1,19 @@
+$ promptfoo eval -c devops/networkpolicy-sentinel/promptfooconfig.yaml --no-cache
+Cache is disabled.
+Starting evaluation eval-VHR-2026-12-25T13:34:15
+Running 1 test cases (up to 4 at a time)...
+✓ Eval complete (ID: eval-VHR-2026-12-25T13:34:15)
+
+
+Total Tokens: 1,807
+  Eval: 1,807 (963 prompt, 844 completion)
+
+Results:
+  ✓ 1 passed (100%)
+  0 failed (0%)
+  0 errors (0%)
+Duration: 4s (concurrency: 4)
+
+
+Resultado por teste (extraído do JSON gravado pelo promptfoo):
+- Manifesto permissivo + regras do padrão + mapa d | deepseek-v4-flash-0731 (DeepSeek)  | PASS |  4200 ms | US$ 0.00037

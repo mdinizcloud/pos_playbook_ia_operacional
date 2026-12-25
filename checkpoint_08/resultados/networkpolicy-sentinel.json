@@ -1,0 +1,472 @@
+{
+  "evalId": "eval-VHR-2026-12-25T13:34:15",
+  "results": {
+    "version": 3,
+    "timestamp": "2026-12-25T13:34:15.759Z",
+    "prompts": [
+      {
+        "raw": "---\nnome: NetworkPolicy endurecida do Sentinel\ndescricao: Recebe uma NetworkPolicy permissiva, as regras do padrão e o mapa de serviços e devolve a versão corrigida com default-deny\nversao: 1.0.1\ntags: [kubernetes, networkpolicy, seguranca, hardening]\ninputs:\n  - nome: manifesto_permissivo\n    descricao: Manifesto de NetworkPolicy a ser corrigido (YAML)\n  - nome: regras_padrao\n    descricao: Regras do padrão de segurança que a política corrigida precisa seguir\n  - nome: mapa_de_servicos\n    descricao: Como cada serviço é identificado no cluster (namespace, labels e portas)\n---\nVocê é um engenheiro de segurança de plataforma especialista em Kubernetes e NetworkPolicy. Sua tarefa é substituir um manifesto permissivo por uma versão corrigida e endurecida, seguindo o padrão da empresa.\n\n<manifesto_permissivo>\n{{manifesto_permissivo}}\n</manifesto_permissivo>\n\n<regras_padrao>\n{{regras_padrao}}\n</regras_padrao>\n\n<mapa_de_servicos>\n{{mapa_de_servicos}}\n</mapa_de_servicos>\n\nRequisitos da resposta:\n- Use somente namespaces, labels e portas do mapa de serviços. Não invente nenhum seletor, label ou porta.\n- Siga todas as regras do padrão. Não deixe nenhuma regra allow-all (nada de regra vazia em ingress ou egress).\n- Inclua a política default-deny explícita do namespace e as políticas de liberação necessárias. Pode usar mais de um objeto NetworkPolicy, separados por `---`.\n- Toda regra de liberação precisa de um comentário `#` de uma linha curta dizendo qual fluxo legítimo ela libera. Não escreva comentários de cabeçalho longos.\n- Seletores de outros namespaces devem combinar `namespaceSelector` e `podSelector` na mesma regra (um único item em `from` ou `to`), para limitar ao pod certo do namespace certo. Para identificar o namespace, use o label `kubernetes.io/metadata.name`.\n- Cada porta liberada deve vir com `protocol`.\n- Se uma regra do padrão for ambígua ou impossível de cumprir só com o mapa, diga isso depois do YAML em vez de adivinhar.\n\nFormato da resposta:\n1. O YAML completo, em um único bloco de código.\n2. Depois, no máximo 3 itens curtos, só com premissas ou pontos ambíguos (não repita cada regra atendida).\n",
+        "label": "devops/networkpolicy-sentinel/prompt.md: ---\nnome: NetworkPolicy endurecida do Sentinel\ndes...",
+        "id": "5fb7c22d94cd3c55b321fd98ab0c2311b25662111fef7834acb46ad0a0396388",
+        "provider": "deepseek-v4-flash-0731 (DeepSeek)",
+        "metrics": {
+          "score": 1,
+          "testPassCount": 1,
+          "testFailCount": 0,
+          "testErrorCount": 0,
+          "assertPassCount": 10,
+          "assertFailCount": 0,
+          "totalLatencyMs": 4200,
+          "tokenUsage": {
+            "prompt": 963,
+            "completion": 844,
+            "cached": 0,
+            "total": 1807,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 768,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "namedScores": {},
+          "namedScoresCount": {},
+          "namedScoreWeights": {},
+          "cost": 0.00037114000000000005
+        }
+      }
+    ],
+    "results": [
+      {
+        "cost": 0.00037114000000000005,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "contains",
+                "value": "kind: NetworkPolicy"
+              }
+            },
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "regex",
+                "value": "policyTypes:[\\s\\S]*?Ingress"
+              }
+            },
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "regex",
+                "value": "policyTypes:[\\s\\S]*?Egress"
+              }
+            },
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "not-contains",
+                "value": "- {}"
+              }
+            },
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "contains",
+                "value": "5432"
+              }
+            },
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "contains",
+                "value": "9200"
+              }
+            },
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "regex",
+                "value": "app:\\s*relay"
+              }
+            },
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "javascript",
+                "value": "const comentarios = output.split('\\n').filter(l => l.trim().startsWith('#')).length;\nconst regras = (output.match(/^\\s*- (from|to):/gm) || []).length;\nreturn regras > 0 && comentarios >= regras;\n"
+              }
+            },
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "latency",
+                "threshold": 5000
+              }
+            },
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "cost",
+                "threshold": 0.01
+              }
+            }
+          ]
+        },
+        "id": "ad6174ef-9c9b-4eb1-a312-edacdf17ad92",
+        "latencyMs": 4200,
+        "namedScores": {},
+        "prompt": {
+          "raw": "---\nnome: NetworkPolicy endurecida do Sentinel\ndescricao: Recebe uma NetworkPolicy permissiva, as regras do padrão e o mapa de serviços e devolve a versão corrigida com default-deny\nversao: 1.0.1\ntags: [kubernetes, networkpolicy, seguranca, hardening]\ninputs:\n  - nome: manifesto_permissivo\n    descricao: Manifesto de NetworkPolicy a ser corrigido (YAML)\n  - nome: regras_padrao\n    descricao: Regras do padrão de segurança que a política corrigida precisa seguir\n  - nome: mapa_de_servicos\n    descricao: Como cada serviço é identificado no cluster (namespace, labels e portas)\n---\nVocê é um engenheiro de segurança de plataforma especialista em Kubernetes e NetworkPolicy. Sua tarefa é substituir um manifesto permissivo por uma versão corrigida e endurecida, seguindo o padrão da empresa.\n\n<manifesto_permissivo>\n# manifesto barrado pela revisão de segurança — permissivo demais\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: sentinel-allow\n  namespace: sentinel-prod\nspec:\n  podSelector: {}          # aplica a todos os pods do namespace\n  policyTypes:\n    - Ingress\n    - Egress\n  ingress:\n    - {}                   # libera QUALQUER origem\n  egress:\n    - {}                   # libera QUALQUER destino\n</manifesto_permissivo>\n\n<regras_padrao>\nNetworkPolicy para o namespace \"sentinel-prod\":\n- pods do Sentinel só aceitam tráfego de entrada do Relay (consumo de\n  eventos) e do gateway de API da plataforma\n- pods do Sentinel só fazem saída para: Forge (warehouse, porta 5432),\n  Cerebro (busca, porta 9200) e DNS interno\n- nada de \"allow all\" em ingress ou egress\n- política default-deny explícita no namespace\n- toda regra precisa de comentário dizendo qual fluxo legítimo ela libera\n</regras_padrao>\n\n<mapa_de_servicos>\nSentinel     → namespace sentinel-prod, pods com label app=sentinel\nRelay        → namespace relay-prod,    pods com label app=relay\nAPI gateway  → namespace edge,          pods com label app=api-gateway\nForge        → namespace forge-prod,    pods com label app=forge,   porta 5432 (Postgres do warehouse)\nCerebro      → namespace cerebro-prod,  pods com label app=cerebro, porta 9200 (Elasticsearch)\nDNS interno  → namespace kube-system,   pods com label k8s-app=kube-dns, porta 53\n</mapa_de_servicos>\n\nRequisitos da resposta:\n- Use somente namespaces, labels e portas do mapa de serviços. Não invente nenhum seletor, label ou porta.\n- Siga todas as regras do padrão. Não deixe nenhuma regra allow-all (nada de regra vazia em ingress ou egress).\n- Inclua a política default-deny explícita do namespace e as políticas de liberação necessárias. Pode usar mais de um objeto NetworkPolicy, separados por `---`.\n- Toda regra de liberação precisa de um comentário `#` de uma linha curta dizendo qual fluxo legítimo ela libera. Não escreva comentários de cabeçalho longos.\n- Seletores de outros namespaces devem combinar `namespaceSelector` e `podSelector` na mesma regra (um único item em `from` ou `to`), para limitar ao pod certo do namespace certo. Para identificar o namespace, use o label `kubernetes.io/metadata.name`.\n- Cada porta liberada deve vir com `protocol`.\n- Se uma regra do padrão for ambígua ou impossível de cumprir só com o mapa, diga isso depois do YAML em vez de adivinhar.\n\nFormato da resposta:\n1. O YAML completo, em um único bloco de código.\n2. Depois, no máximo 3 itens curtos, só com premissas ou pontos ambíguos (não repita cada regra atendida).\n",
+          "label": "devops/networkpolicy-sentinel/prompt.md: ---\nnome: NetworkPolicy endurecida do Sentinel\ndes...",
+          "config": {}
+        },
+        "promptId": "5fb7c22d94cd3c55b321fd98ab0c2311b25662111fef7834acb46ad0a0396388",
+        "promptIdx": 0,
+        "provider": {
+          "id": "openai:chat:gpt-4o-mini",
+          "label": "deepseek-v4-flash-0731 (DeepSeek)"
+        },
+        "response": {
+          "output": "```yaml\n# Política default-deny explícita para o namespace sentinel-prod\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: sentinel-default-deny\n  namespace: sentinel-prod\nspec:\n  podSelector: {}\n  policyTypes:\n    - Ingress\n    - Egress\n---\n# Libera entrada do Relay (consumo de eventos)\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: sentinel-allow-relay\n  namespace: sentinel-prod\nspec:\n  podSelector:\n    matchLabels:\n      app: sentinel\n  policyTypes:\n    - Ingress\n  ingress:\n    - from:\n        - namespaceSelector:\n            matchLabels:\n              kubernetes.io/metadata.name: relay-prod\n          podSelector:\n            matchLabels:\n              app: relay\n---\n# Libera entrada do API gateway\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: sentinel-allow-api-gateway\n  namespace: sentinel-prod\nspec:\n  podSelector:\n    matchLabels:\n      app: sentinel\n  policyTypes:\n    - Ingress\n  ingress:\n    - from:\n        - namespaceSelector:\n            matchLabels:\n              kubernetes.io/metadata.name: edge\n          podSelector:\n            matchLabels:\n              app: api-gateway\n---\n# Libera saída para Forge (warehouse, porta 5432)\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: sentinel-allow-forge\n  namespace: sentinel-prod\nspec:\n  podSelector:\n    matchLabels:\n      app: sentinel\n  policyTypes:\n    - Egress\n  egress:\n    - to:\n        - namespaceSelector:\n            matchLabels:\n              kubernetes.io/metadata.name: forge-prod\n          podSelector:\n            matchLabels:\n              app: forge\n      ports:\n        - protocol: TCP\n          port: 5432\n---\n# Libera saída para Cerebro (busca, porta 9200)\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: sentinel-allow-cerebro\n  namespace: sentinel-prod\nspec:\n  podSelector:\n    matchLabels:\n      app: sentinel\n  policyTypes:\n    - Egress\n  egress:\n    - to:\n        - namespaceSelector:\n            matchLabels:\n              kubernetes.io/metadata.name: cerebro-prod\n          podSelector:\n            matchLabels:\n              app: cerebro\n      ports:\n        - protocol: TCP\n          port: 9200\n---\n# Libera saída para DNS interno (porta 53)\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: sentinel-allow-dns\n  namespace: sentinel-prod\nspec:\n  podSelector:\n    matchLabels:\n      app: sentinel\n  policyTypes:\n    - Egress\n  egress:\n    - to:\n        - namespaceSelector:\n            matchLabels:\n              kubernetes.io/metadata.name: kube-system\n          podSelector:\n            matchLabels:\n              k8s-app: kube-dns\n      ports:\n        - protocol: UDP\n          port: 53\n        - protocol: TCP\n          port: 53\n```\n\nPremissas/ambiguidades:\n- O DNS interno foi liberado tanto em UDP quanto em TCP (porta 53), pois o padrão não especifica o protocolo.\n- A política default-deny cobre ingress e egress; as políticas de liberação são separadas por fluxo, conforme exigido.\n- Não foi possível inferir se o Relay ou o API gateway precisam de portas específicas; o mapa não fornece portas para esses serviços, então a liberação de entrada é sem restrição de porta.",
+          "tokenUsage": {
+            "total": 1807,
+            "prompt": 963,
+            "completion": 844,
+            "numRequests": 1,
+            "completionDetails": {
+              "cacheReadInputTokens": 768
+            }
+          },
+          "cached": false,
+          "latencyMs": 4200,
+          "finishReason": "stop",
+          "cost": 0.00037114000000000005,
+          "guardrails": {
+            "flagged": false
+          },
+          "metadata": {
+            "http": {
+              "status": 200,
+              "statusText": "OK",
+              "headers": {
+                "content-type": "application/json",
+                "date": "Fri, 25 Dec 2026 13:34:19 GMT",
+                "req-arrive-time": "1798205656930",
+                "req-cost-time": "2868",
+                "resp-start-time": "1798205659799",
+                "server": "istio-envoy",
+                "transfer-encoding": "chunked",
+                "vary": "Accept-Encoding",
+                "x-dashscope-finished": "true",
+                "x-dashscope-timeout": "3600",
+                "x-ds-zstd-ready": "1",
+                "x-envoy-upstream-service-time": "2868",
+                "x-request-id": "[REDACTED]"
+              }
+            }
+          }
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "Manifesto permissivo + regras do padrão + mapa de serviços",
+          "vars": {
+            "manifesto_permissivo": "# manifesto barrado pela revisão de segurança — permissivo demais\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: sentinel-allow\n  namespace: sentinel-prod\nspec:\n  podSelector: {}          # aplica a todos os pods do namespace\n  policyTypes:\n    - Ingress\n    - Egress\n  ingress:\n    - {}                   # libera QUALQUER origem\n  egress:\n    - {}                   # libera QUALQUER destino\n",
+            "regras_padrao": "NetworkPolicy para o namespace \"sentinel-prod\":\n- pods do Sentinel só aceitam tráfego de entrada do Relay (consumo de\n  eventos) e do gateway de API da plataforma\n- pods do Sentinel só fazem saída para: Forge (warehouse, porta 5432),\n  Cerebro (busca, porta 9200) e DNS interno\n- nada de \"allow all\" em ingress ou egress\n- política default-deny explícita no namespace\n- toda regra precisa de comentário dizendo qual fluxo legítimo ela libera\n",
+            "mapa_de_servicos": "Sentinel     → namespace sentinel-prod, pods com label app=sentinel\nRelay        → namespace relay-prod,    pods com label app=relay\nAPI gateway  → namespace edge,          pods com label app=api-gateway\nForge        → namespace forge-prod,    pods com label app=forge,   porta 5432 (Postgres do warehouse)\nCerebro      → namespace cerebro-prod,  pods com label app=cerebro, porta 9200 (Elasticsearch)\nDNS interno  → namespace kube-system,   pods com label k8s-app=kube-dns, porta 53\n"
+          },
+          "assert": [
+            {
+              "type": "contains",
+              "value": "kind: NetworkPolicy"
+            },
+            {
+              "type": "regex",
+              "value": "policyTypes:[\\s\\S]*?Ingress"
+            },
+            {
+              "type": "regex",
+              "value": "policyTypes:[\\s\\S]*?Egress"
+            },
+            {
+              "type": "not-contains",
+              "value": "- {}"
+            },
+            {
+              "type": "contains",
+              "value": "5432"
+            },
+            {
+              "type": "contains",
+              "value": "9200"
+            },
+            {
+              "type": "regex",
+              "value": "app:\\s*relay"
+            },
+            {
+              "type": "javascript",
+              "value": "const comentarios = output.split('\\n').filter(l => l.trim().startsWith('#')).length;\nconst regras = (output.match(/^\\s*- (from|to):/gm) || []).length;\nreturn regras > 0 && comentarios >= regras;\n"
+            },
+            {
+              "type": "latency",
+              "threshold": 5000
+            },
+            {
+              "type": "cost",
+              "threshold": 0.01
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 0,
+        "tokenUsage": {
+          "prompt": 963,
+          "completion": 844,
+          "cached": 0,
+          "total": 1807,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 768,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "manifesto_permissivo": "# manifesto barrado pela revisão de segurança — permissivo demais\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: sentinel-allow\n  namespace: sentinel-prod\nspec:\n  podSelector: {}          # aplica a todos os pods do namespace\n  policyTypes:\n    - Ingress\n    - Egress\n  ingress:\n    - {}                   # libera QUALQUER origem\n  egress:\n    - {}                   # libera QUALQUER destino\n",
+          "regras_padrao": "NetworkPolicy para o namespace \"sentinel-prod\":\n- pods do Sentinel só aceitam tráfego de entrada do Relay (consumo de\n  eventos) e do gateway de API da plataforma\n- pods do Sentinel só fazem saída para: Forge (warehouse, porta 5432),\n  Cerebro (busca, porta 9200) e DNS interno\n- nada de \"allow all\" em ingress ou egress\n- política default-deny explícita no namespace\n- toda regra precisa de comentário dizendo qual fluxo legítimo ela libera\n",
+          "mapa_de_servicos": "Sentinel     → namespace sentinel-prod, pods com label app=sentinel\nRelay        → namespace relay-prod,    pods com label app=relay\nAPI gateway  → namespace edge,          pods com label app=api-gateway\nForge        → namespace forge-prod,    pods com label app=forge,   porta 5432 (Postgres do warehouse)\nCerebro      → namespace cerebro-prod,  pods com label app=cerebro, porta 9200 (Elasticsearch)\nDNS interno  → namespace kube-system,   pods com label k8s-app=kube-dns, porta 53\n"
+        },
+        "metadata": {
+          "http": {
+            "status": 200,
+            "statusText": "OK",
+            "headers": {
+              "content-type": "application/json",
+              "date": "Fri, 25 Dec 2026 13:34:19 GMT",
+              "req-arrive-time": "1798205656930",
+              "req-cost-time": "2868",
+              "resp-start-time": "1798205659799",
+              "server": "istio-envoy",
+              "transfer-encoding": "chunked",
+              "vary": "Accept-Encoding",
+              "x-dashscope-finished": "true",
+              "x-dashscope-timeout": "3600",
+              "x-ds-zstd-ready": "1",
+              "x-envoy-upstream-service-time": "2868",
+              "x-request-id": "[REDACTED]"
+            }
+          },
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      }
+    ],
+    "stats": {
+      "successes": 1,
+      "failures": 0,
+      "errors": 0,
+      "tokenUsage": {
+        "prompt": 963,
+        "completion": 844,
+        "cached": 0,
+        "total": 1807,
+        "numRequests": 1,
+        "completionDetails": {
+          "reasoning": 0,
+          "acceptedPrediction": 0,
+          "rejectedPrediction": 0,
+          "cacheReadInputTokens": 768,
+          "cacheCreationInputTokens": 0
+        },
+        "assertions": {
+          "total": 0,
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "numRequests": 0,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          }
+        }
+      },
+      "durationMs": 4237,
+      "evaluationDurationMs": 4237
+    }
+  },
+  "config": {
+    "tags": {},
+    "description": "Testes determinísticos da NetworkPolicy do Sentinel (estrutura, sem allow-all, portas, seletores, comentários, latência e custo)",
+    "prompts": [
+      "file:///data/ssd_main/github/public/pos_playbook_ia_operacional/devops/networkpolicy-sentinel/prompt.md"
+    ],
+    "providers": [
+      {
+        "id": "openai:chat:gpt-4o-mini",
+        "label": "deepseek-v4-flash-0731 (DeepSeek)",
+        "config": {
+          "apiBaseUrl": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+          "apiKeyEnvar": "[REDACTED]",
+          "passthrough": {
+            "model": "deepseek-v4-flash-0731",
+            "thinking": {
+              "type": "disabled"
+            }
+          },
+          "inputCost": 1.4e-7,
+          "outputCost": 2.8e-7
+        }
+      }
+    ],
+    "tests": [
+      {
+        "description": "Manifesto permissivo + regras do padrão + mapa de serviços",
+        "vars": {
+          "manifesto_permissivo": "# manifesto barrado pela revisão de segurança — permissivo demais\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: sentinel-allow\n  namespace: sentinel-prod\nspec:\n  podSelector: {}          # aplica a todos os pods do namespace\n  policyTypes:\n    - Ingress\n    - Egress\n  ingress:\n    - {}                   # libera QUALQUER origem\n  egress:\n    - {}                   # libera QUALQUER destino\n",
+          "regras_padrao": "NetworkPolicy para o namespace \"sentinel-prod\":\n- pods do Sentinel só aceitam tráfego de entrada do Relay (consumo de\n  eventos) e do gateway de API da plataforma\n- pods do Sentinel só fazem saída para: Forge (warehouse, porta 5432),\n  Cerebro (busca, porta 9200) e DNS interno\n- nada de \"allow all\" em ingress ou egress\n- política default-deny explícita no namespace\n- toda regra precisa de comentário dizendo qual fluxo legítimo ela libera\n",
+          "mapa_de_servicos": "Sentinel     → namespace sentinel-prod, pods com label app=sentinel\nRelay        → namespace relay-prod,    pods com label app=relay\nAPI gateway  → namespace edge,          pods com label app=api-gateway\nForge        → namespace forge-prod,    pods com label app=forge,   porta 5432 (Postgres do warehouse)\nCerebro      → namespace cerebro-prod,  pods com label app=cerebro, porta 9200 (Elasticsearch)\nDNS interno  → namespace kube-system,   pods com label k8s-app=kube-dns, porta 53\n"
+        },
+        "assert": [
+          {
+            "type": "contains",
+            "value": "kind: NetworkPolicy"
+          },
+          {
+            "type": "regex",
+            "value": "policyTypes:[\\s\\S]*?Ingress"
+          },
+          {
+            "type": "regex",
+            "value": "policyTypes:[\\s\\S]*?Egress"
+          },
+          {
+            "type": "not-contains",
+            "value": "- {}"
+          },
+          {
+            "type": "contains",
+            "value": "5432"
+          },
+          {
+            "type": "contains",
+            "value": "9200"
+          },
+          {
+            "type": "regex",
+            "value": "app:\\s*relay"
+          },
+          {
+            "type": "javascript",
+            "value": "const comentarios = output.split('\\n').filter(l => l.trim().startsWith('#')).length;\nconst regras = (output.match(/^\\s*- (from|to):/gm) || []).length;\nreturn regras > 0 && comentarios >= regras;\n"
+          },
+          {
+            "type": "latency",
+            "threshold": 5000
+          },
+          {
+            "type": "cost",
+            "threshold": 0.01
+          }
+        ]
+      }
+    ],
+    "env": {},
+    "sharing": false,
+    "outputPath": [
+      "checkpoint_08/resultados/networkpolicy-sentinel.json"
+    ],
+    "extensions": [],
+    "metadata": {},
+    "evaluateOptions": {}
+  },
+  "shareableUrl": null,
+  "metadata": {
+    "promptfooVersion": "0.121.17",
+    "nodeVersion": "v24.15.0",
+    "platform": "linux",
+    "arch": "x64",
+    "exportedAt": "2026-12-25T13:34:20.021Z",
+    "evaluationCreatedAt": "2026-12-25T13:34:15.759Z"
+  },
+  "vars": [
+    "manifesto_permissivo",
+    "regras_padrao",
+    "mapa_de_servicos"
+  ],
+  "runtimeOptions": {
+    "eventSource": "cli",
+    "showProgressBar": false,
+    "repeat": 1,
+    "maxConcurrency": 4,
+    "cache": false
+  }
+}

@@ -1,0 +1,77 @@
+description: Testes determinísticos da NetworkPolicy do Sentinel (estrutura, sem allow-all, portas, seletores, comentários, latência e custo)
+prompts:
+  - file://prompt.md
+providers:
+  # O id "gpt-4o-mini" existe só para o promptfoo calcular o custo (assert cost); o modelo
+  # realmente chamado é o do campo "model" no passthrough, com o preço dele em inputCost/outputCost.
+  # Só um provider: nenhum outro modelo disponível gera ~1k tokens de YAML em menos de 5s.
+  - id: openai:chat:gpt-4o-mini
+    label: deepseek-v4-flash-0731 (DeepSeek)
+    config:
+      apiBaseUrl: https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1
+      apiKeyEnvar: DASHSCOPE_API_KEY
+      passthrough:
+        model: deepseek-v4-flash-0731
+        thinking:
+          type: disabled
+      inputCost: 0.00000014
+      outputCost: 0.00000028
+tests:
+  - description: Manifesto permissivo + regras do padrão + mapa de serviços
+    vars:
+      manifesto_permissivo: |
+        # manifesto barrado pela revisão de segurança — permissivo demais
+        apiVersion: networking.k8s.io/v1
+        kind: NetworkPolicy
+        metadata:
+          name: sentinel-allow
+          namespace: sentinel-prod
+        spec:
+          podSelector: {}          # aplica a todos os pods do namespace
+          policyTypes:
+            - Ingress
+            - Egress
+          ingress:
+            - {}                   # libera QUALQUER origem
+          egress:
+            - {}                   # libera QUALQUER destino
+      regras_padrao: |
+        NetworkPolicy para o namespace "sentinel-prod":
+        - pods do Sentinel só aceitam tráfego de entrada do Relay (consumo de
+          eventos) e do gateway de API da plataforma
+        - pods do Sentinel só fazem saída para: Forge (warehouse, porta 5432),
+          Cerebro (busca, porta 9200) e DNS interno
+        - nada de "allow all" em ingress ou egress
+        - política default-deny explícita no namespace
+        - toda regra precisa de comentário dizendo qual fluxo legítimo ela libera
+      mapa_de_servicos: |
+        Sentinel     → namespace sentinel-prod, pods com label app=sentinel
+        Relay        → namespace relay-prod,    pods com label app=relay
+        API gateway  → namespace edge,          pods com label app=api-gateway
+        Forge        → namespace forge-prod,    pods com label app=forge,   porta 5432 (Postgres do warehouse)
+        Cerebro      → namespace cerebro-prod,  pods com label app=cerebro, porta 9200 (Elasticsearch)
+        DNS interno  → namespace kube-system,   pods com label k8s-app=kube-dns, porta 53
+    assert:
+      - type: contains
+        value: "kind: NetworkPolicy"
+      - type: regex
+        value: "policyTypes:[\\s\\S]*?Ingress"
+      - type: regex
+        value: "policyTypes:[\\s\\S]*?Egress"
+      - type: not-contains
+        value: "- {}"
+      - type: contains
+        value: "5432"
+      - type: contains
+        value: "9200"
+      - type: regex
+        value: "app:\\s*relay"
+      - type: javascript
+        value: |
+          const comentarios = output.split('\n').filter(l => l.trim().startsWith('#')).length;
+          const regras = (output.match(/^\s*- (from|to):/gm) || []).length;
+          return regras > 0 && comentarios >= regras;
+      - type: latency
+        threshold: 5000
+      - type: cost
+        threshold: 0.01

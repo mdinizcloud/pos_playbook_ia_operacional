@@ -1,0 +1,21 @@
+$ promptfoo eval -c devops/triagem-de-pods/promptfooconfig.yaml --no-cache
+Cache is disabled.
+Starting evaluation eval-2Ds-2026-12-25T13:34:10
+Running 3 test cases (up to 4 at a time)...
+✓ Eval complete (ID: eval-2Ds-2026-12-25T13:34:10)
+
+
+Total Tokens: 3,918
+  Eval: 3,918 (3,056 prompt, 862 completion)
+
+Results:
+  ✓ 3 passed (100%)
+  0 failed (0%)
+  0 errors (0%)
+Duration: 4s (concurrency: 4)
+
+
+Resultado por teste (extraído do JSON gravado pelo promptfoo):
+- Entrada 1 - pod reiniciando por OOMKilled        | deepseek-v4-flash-0731 (DeepSeek)  | PASS |  3272 ms | US$ 0.00024
+- Entrada 2 - pods que não sobem                   | deepseek-v4-flash-0731 (DeepSeek)  | PASS |  3543 ms | US$ 0.00027
+- Entrada 3 - tudo saudável                        | deepseek-v4-flash-0731 (DeepSeek)  | PASS |  2509 ms | US$ 0.00016
