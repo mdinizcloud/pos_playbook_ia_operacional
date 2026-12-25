@@ -31,6 +31,7 @@ Pipelines de CI/CD, containers, orquestração, infraestrutura como código, obs
 - [triagem-de-pods](./devops/triagem-de-pods/) — Recebe um snapshot do Kubernetes e devolve a triagem dos pods problemáticos com causa provável e próxima ação.
 - [nota-de-triagem](./devops/nota-de-triagem/) — Transforma um alerta cru do Sentinel em uma nota de triagem padronizada de 5 campos.
 - [causa-raiz](./devops/causa-raiz/) — Cruza configuração, métricas e logs de um sistema e chega à causa-raiz de uma degradação, separando causa de consequência.
+- [decisao-de-backpressure](./devops/decisao-de-backpressure/) — Compara estratégias de backpressure para um barramento ou fila sob sobrecarga e recomenda uma, pesando prós, contras e restrições.
 
 ### [Produtividade](./produtividade/)
 

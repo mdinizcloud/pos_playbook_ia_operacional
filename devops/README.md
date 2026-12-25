@@ -24,3 +24,4 @@ Entram aqui prompts relacionados a:
 - [triagem-de-pods](./triagem-de-pods/) — Recebe um snapshot do Kubernetes e devolve a triagem dos pods problemáticos com causa provável e próxima ação.
 - [nota-de-triagem](./nota-de-triagem/) — Transforma um alerta cru do Sentinel em uma nota de triagem padronizada de 5 campos.
 - [causa-raiz](./causa-raiz/) — Cruza configuração, métricas e logs de um sistema e chega à causa-raiz de uma degradação, separando causa de consequência.
+- [decisao-de-backpressure](./decisao-de-backpressure/) — Compara estratégias de backpressure para um barramento ou fila sob sobrecarga e recomenda uma, pesando prós, contras e restrições.
