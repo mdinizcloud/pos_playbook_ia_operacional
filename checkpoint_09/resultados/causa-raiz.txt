@@ -1,0 +1,20 @@
+$ promptfoo eval -c devops/causa-raiz/promptfooconfig.yaml --no-cache
+Cache is disabled.
+Starting evaluation eval-X4o-2026-12-25T13:49:58
+Running 1 test cases (up to 4 at a time)...
+✓ Eval complete (ID: eval-X4o-2026-12-25T13:49:58)
+
+
+Total Tokens: 10,948
+  Eval: 5,112 (2,250 prompt, 2,862 completion)
+  Grading: 5,836 (5,666 prompt, 170 completion)
+
+Results:
+  ✓ 1 passed (100%)
+  0 failed (0%)
+  0 errors (0%)
+Duration: 18s (concurrency: 4)
+
+
+Juiz (qwen3.8-max): score 0.875 | PASS
+C1=2 C2=2 C3=1 C4=2 total=7. C1: aponta corretamente a reindexação travada saturando o heap como causa-raiz. C2: separa de forma clara e detalhada causas de consequências na tabela. C3: ações em geral coerentes (matar job, watchdog, reagendar), mas propor aumentar write queue size vai na direção errada sob pressão de heap (mais bulks enfileirados = mais memória), limitando a 1. C4: reconhece limites específicos e bem fundamentados (falta de logs 02-08h, não distingue ingestão normal de reindex, visibilidade só no node-3).

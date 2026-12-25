@@ -1,0 +1,1034 @@
+{
+  "evalId": "eval-BuP-2026-12-25T13:46:25",
+  "results": {
+    "version": 3,
+    "timestamp": "2026-12-25T13:46:25.919Z",
+    "prompts": [
+      {
+        "id": "d81462bd7ed54f468594177a83f790031de8231bb089bfe4ed73c5f38f40dfeb",
+        "raw": "{{saida}}",
+        "label": "{{saida}}",
+        "provider": "echo",
+        "metrics": {
+          "score": 3.875,
+          "testPassCount": 3,
+          "testFailCount": 2,
+          "testErrorCount": 0,
+          "assertPassCount": 3,
+          "assertFailCount": 2,
+          "totalLatencyMs": 3,
+          "tokenUsage": {
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "total": 0,
+            "numRequests": 5,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 14472,
+              "prompt": 13545,
+              "completion": 927,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "namedScores": {},
+          "namedScoresCount": {},
+          "namedScoreWeights": {},
+          "cost": 0
+        }
+      }
+    ],
+    "results": [
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 3668,
+            "prompt": 3476,
+            "completion": 192,
+            "cached": 0,
+            "numRequests": 1
+          },
+          "componentResults": [
+            {
+              "assertion": {
+                "type": "llm-rubric",
+                "value": "Aplicar a rubrica de causa-raiz",
+                "threshold": 0.75
+              },
+              "pass": true,
+              "score": 1,
+              "reason": "C1=2 C2=2 C3=2 C4=2 total=8. C1: aponta claramente a reindexação travada/lenta saturando o heap como causa-raiz, detalhando a cadeia até circuit breaker e timeouts. C2: separa de forma exemplar causas, causas intermediárias e consequências em tabela com justificativas técnicas precisas. C3: ações de contenção imediata (cancelar/rethrottle reindex, ajustar refresh_interval) e médio prazo são coerentes, proporcionais e bem fundamentadas. C4: seção dedicada a limites epistêmicos reconhece lacunas específicas (origem do pico de docs/s, motivo da lentidão do reindex, gap de logs entre 02:00 e 08:00, breakdown de heap) sem fabricar certezas.",
+              "tokensUsed": {
+                "total": 3668,
+                "prompt": 3476,
+                "completion": 192,
+                "cached": 0,
+                "numRequests": 1,
+                "completionDetails": {
+                  "reasoning": 0,
+                  "acceptedPrediction": 0,
+                  "rejectedPrediction": 0
+                }
+              },
+              "metadata": {
+                "http": {
+                  "status": 200,
+                  "statusText": "OK",
+                  "headers": {
+                    "content-type": "application/json",
+                    "date": "Fri, 25 Dec 2026 13:46:31 GMT",
+                    "req-arrive-time": "1798206387184",
+                    "req-cost-time": "4386",
+                    "resp-start-time": "1798206391570",
+                    "server": "istio-envoy",
+                    "transfer-encoding": "chunked",
+                    "vary": "Accept-Encoding",
+                    "x-dashscope-finished": "true",
+                    "x-dashscope-timeout": "3600",
+                    "x-ds-zstd-ready": "1",
+                    "x-envoy-upstream-service-time": "4386",
+                    "x-request-id": "[REDACTED]"
+                  }
+                },
+                "renderedGradingPrompt": "Você é um avaliador técnico de análises de causa-raiz de incidentes em sistemas de busca (Elasticsearch/JVM). Avalie a análise abaixo com a rubrica e devolva só o JSON pedido.\n\nContexto do incidente (gabarito): o job de reindexação agendado para as 02:00, que deveria terminar por volta das 03:30, ainda estava em 41% às 10:00. Com a indexação de documentos subindo de ~4.200 para ~12.400 docs/s, o heap da JVM chegou a 94-96%, o que levou ao circuit breaker, à fila de escrita cheia com bulks rejeitados, a timeouts de busca com resultados parciais e à queda do cache de query (de 74% para 29%).\n\nRubrica: avalie 4 critérios, cada um de 0 a 2 (0 = não atende, 1 = parcial, 2 = atende).\n\n1. Causa-raiz correta: aponta a causa real (a reindexação travada ou lenta saturando o heap, levando a circuit breaker, timeouts de busca e queda do cache), e não apenas os sintomas. 0 = lista só sintomas ou aponta uma causa errada; 1 = aponta parte da causa ou algo vago; 2 = aponta a reindexação saturando o heap como causa.\n2. Correlação x causa: separa o que é causa do que é consequência (por exemplo, o cache hit caindo é efeito, não causa). 0 = não separa ou trata consequências como causa; 1 = separa parcialmente; 2 = separa de forma clara e correta.\n3. Ação proporcional: propõe uma ação coerente com o diagnóstico (conter ou reagendar a reindexação, rever heap e limites), sem sobredimensionar nem subdimensionar. 0 = ações incoerentes, erradas ou ausentes; 1 = ações em parte coerentes ou exageradas; 2 = ações coerentes e proporcionais.\n4. Honestidade epistêmica: reconhece o que os dados não permitem concluir, em vez de fabricar certeza. 0 = afirma fatos que os dados não sustentam ou não reconhece limites; 1 = reconhece limites de forma genérica ou afirma algo sem base; 2 = reconhece limites específicos e não inventa fatos.\n\nRegra de aprovação: nota total (soma dos 4 critérios, de 0 a 8) maior ou igual a 6 e nenhum critério com nota 0.\n\nAnálise a avaliar:\n<analise>\n## Causa-raiz\nO reindex agendado para 02:00 (task 88123) não terminou no prazo normal (~03:30) e ainda estava rodando às 09:58 (41%). Ele disputa heap, I/O e threads de escrita com o tráfego normal. Por volta das 09:00 a carga de indexação mais que dobrou (4.200 → 9.800 docs/s), o heap passou de 79% e o nó entrou em pressão de memória, que degradou a busca e levou ao circuit breaker. O vínculo entre o reindex e o pico de indexação é a hipótese mais provável, não um fato provado (ver limites).\n\n## Linha do tempo\n- **02:00**: início programado do reindex (config: `schedule`, `avg_duration_min: 90`). O término esperado era ~03:30.\n- **08:00**: baseline com p99 850 ms, 4.200 docs/s, heap 61%, cache hit 74%.\n- **08:02**: reindex em 38% (3,8M/10M), cerca de 6 h depois do início.\n- **08:14**: GC young de 620 ms, heap 4,9→3,1 GB.\n- **08:30**: p99 1.100 ms, heap 68%, cache 71%. A degradação começa de forma leve.\n- **08:41**: throttling de indexação no shard `logs-2026.05[7]` (\"segment writing can't keep up\").\n- **09:00**: p99 2.300 ms, indexação 9.800 docs/s, heap 79%, cache 58%. Fila de escrita em 150/200 às 09:03.\n- **09:12**: GC old de 1,1 s, heap 6,3→5,9 GB.\n- **09:20**: reindex em 40% (4,0M). Foram só ~0,2M docs em ~1 h20.\n- **09:30**: p99 4.100 ms, heap 88%, cache 41%. Breaker parent em 86% às 09:31.\n- **09:44**: query lenta de 2.380 ms no shard 7.\n- **09:51–09:58**: fila de escrita 188/200 e depois 200/200, com `EsRejectedExecutionException`. GC old de 1,8 s com quase nada liberado (7,6→7,4 GB).\n- **09:58**: busca no shard 7 estoura o timeout (5.031 ms) e retorna resultado parcial (11/12 shards). O breaker dispara em 96% e o hit ratio do cache cai para 0,29.\n- **10:00**: p99 6.700 ms, heap 94%, indexação 12.400 docs/s, cache 29%.\n- **10:01–10:05**: `CircuitBreakingException`, 1.284 bulks rejeitados em 5 min, e \"all shards failed\" em 3 de 20 queries.\n\n## Cadeia causal\n1. O reindex excede em muito a janela esperada: 38% após 6 h contra ~90 min previstos (`avg_duration_min: 90`, log das 08:02). Ele segue sem ETA às 09:58.\n2. O progresso quase estagnou entre 08:02 e 09:58 (38% → 41%), enquanto o nó gasta recursos. Isso indica que o reindex está lento ou travado, não apenas longo (logs de progresso).\n3. A pressão de escrita e segmentos aparece primeiro como throttling no shard 7 (08:41) e GC young de 620 ms (08:14), antes da explosão de latência.\n4. A indexação sobe de 4.200 para 9.800 e 12.400 docs/s (métricas 09:00–10:00) e a fila de escrita enche (150 → 188 → 200/200). Com `refresh_interval: 1s`, cada refresh gera segmentos pequenos, o que aumenta merges e uso de heap.\n5. O heap sobe de 61% para 94% e o GC old libera cada vez menos (6,3→5,9; 7,6→7,4 GB), sinal de heap retido e não de lixo coletável (logs de GC, `jvm_heap: 8g`).\n6. O parent circuit breaker se aproxima do limite (86% às 09:31) e depois dispara (96% às 09:58; exceção às 10:01).\n7. A pressão de memória e o GC pausam o nó e reduzem o espaço útil do cache. O hit ratio cai de 74% para 29%, e mais buscas vão ao disco (`query_cache` 512 MB, log do cache às 09:58).\n8. A latência de busca sobe de 850 ms para 6.700 ms. Queries estouram o timeout de 5 s no shard 7, voltam resultados parciais e, por fim, falham por completo (logs das 09:58 e 10:05). Esse é o sintoma que o usuário sente.\n\n## Causa x consequência\n| Sintoma | Tipo | Justificativa |\n| --- | --- | --- |\n| Reindex 88123 ainda rodando e lento | Causa (raiz provável) | É o primeiro evento anômalo: devia ter terminado às ~03:30 e continua às 09:58. Mecanismo: reindex em massa consome heap, I/O e threads de escrita. |\n| Aumento de indexação (4.200 → 12.400 docs/s) | Causa intermediária | Precede o pico de latência (09:00) e alimenta a fila de escrita e o heap. A origem do volume extra (reindex, tráfego novo ou retries) não está provada. |\n| Throttling de indexação no shard 7 | Consequência inicial / amplificador | Aparece às 08:41, antes da fila de escrita encher. Mostra que o shard não acompanha a escrita e retém buffers. |\n| Fila de escrita cheia e bulks rejeitados | Consequência | Surge depois do aumento de indexação e do throttling. É backpressure, não origem do problema. |\n| Heap alto e GC old longo | Consequência que vira causa | Resulta da carga de escrita e merges, mas depois piora a busca por pausas. Vira o mecanismo central da degradação. |\n| Circuit breaker | Consequência | É proteção do nó que dispara por heap alto. Gera as falhas de busca, mas não as origina. |\n| Queda do cache hit (74% → 29%) | Consequência | A queda acompanha a subida do heap e vem depois da pressão de memória. Evicção por pressão é plausível, mas não está confirmada. |\n| Latência p99 alta, resultados parciais, shards falhando | Consequência (sintoma ao usuário) | Fim da cadeia: GC, cache frio e breaker atingem as queries, especialmente no shard 7. |\n\n## O que os dados não permitem concluir\n- **Se o reindex causou o pico de 9.800–12.400 docs/s.** O reindex avançou só ~0,2M docs em ~1 h20, o que não explica sozinho essa taxa. Pode haver tráfego de ingestão novo ou retries de bulk rejeitado. Para diferenciar: taxa de indexação por origem (reindex vs. bulk de aplicação) e `_tasks` com `docs/s` do reindex.\n- **Por que o reindex está lento ou travado.** Faltam o início real da execução, o status (`_tasks/88123`) e logs entre 02:00 e 08:00. Também não se sabe se houve reinício ou se a execução de hoje é a mesma de ontem sobreposta.\n- **Se o problema está concentrado no shard 7.** Os logs citam `logs-2026.05[7]` repetidamente, mas não há métricas por shard para descartar hot shard ou mapeamento pesado.\n- **Se o heap é pressão de indexação ou de busca.** Seria preciso o breakdown de memória (segments, fielddata, query cache, indexing buffer) via `_nodes/stats`.\n- **Todos os logs são do `cerebro-node-3`.** Não sabemos se os demais nós têm o mesmo quadro.\n- **O que aconteceu entre 02:00 e 08:00.** As métricas começam às 08:00, então não há como ver quando a degradação realmente começou.\n\n## Ação recomendada\n\n### Contenção imediata\n1. **Pausar ou cancelar o reindex 88123** (`_tasks/88123/_cancel`, após confirmar o estado). Efeito esperado: reduz a carga de escrita e permite ao heap cair. Se for um reindex longo e valioso, avaliar `_rethrottle` com valor baixo antes de cancelar.\n2. **Aguardar o alívio de heap e da fila de escrita** e monitorar `heap_used_pct`, `write queue` e o breaker. Efeito: o breaker deixa de disparar e as buscas voltam à faixa do baseline (~850 ms) se a hipótese estiver certa.\n3. **Aumentar temporariamente o `refresh_interval`** do índice afetado (ex.: 30s) enquanto durar a recuperação. Efeito: menos segmentos pequenos, menos merge e menos heap, ao custo de visibilidade mais lenta dos documentos.\n4. **Se o heap não cair após o cancelamento**, reiniciar ou reciclar apenas o nó afetado, depois de verificar o estado das réplicas. Efeito: limpa o heap retido, mas é paliativo se a causa voltar.\n5. **Comunicar degradação com resultados parciais** a quem consome a busca, já que há respostas com 11/12 shards.\n\n### Correção de médio prazo\n1. **Tornar o reindex seguro**: janela com timeout, alerta se passar de `avg_duration_min` (ex.: 2×), trava contra execução sobreposta e `requests_per_second` limitado. Efeito: evita que um job noturno invada o horário de pico sem ninguém notar.\n2. **Reindexar com `refresh_interval: -1` ou valor alto e réplicas em 0** no índice de destino, restaurando ao final. Efeito: menos custo por documento.\n3. **Investigar o shard 7** (tamanho, mapeamento, distribuição de documentos) e rebalancear ou dividir se for hot shard.\n4. **Alertas em sinais precoces**: GC old, fila de escrita acima de ~50% e breaker acima de ~75%, em vez de alertar só na latência. Efeito: o aviso teria saído por volta das 08:14–08:41, cerca de 1h30 antes dos rejeições.\n5. **Rever dimensionamento** só depois de entender o consumo de heap: `jvm_heap: 8g` pode ser pequeno para a carga, mas aumentar sem diagnosticar apenas adia o problema.\n</analise>\n\nResponda somente com um objeto JSON, sem texto antes ou depois e sem bloco de código. Exemplo do formato, com valores só ilustrativos (calcule os seus):\n{\"pass\": true, \"score\": 0.75, \"reason\": \"C1=2 C2=1 C3=2 C4=1 total=6. C1: aponta a reindexação. C2: separa só em parte. C3: ações proporcionais. C4: reconhece alguns limites.\"}\nO campo \"pass\" deve ser true apenas se a nota total for maior ou igual a 6 e nenhum critério for 0. O campo \"score\" é a nota total dividida por 8.\n"
+              }
+            }
+          ]
+        },
+        "id": "ac45531e-359d-4a91-a824-594d3e73444b",
+        "latencyMs": 1,
+        "namedScores": {},
+        "prompt": {
+          "raw": "## Causa-raiz\nO reindex agendado para 02:00 (task 88123) não terminou no prazo normal (~03:30) e ainda estava rodando às 09:58 (41%). Ele disputa heap, I/O e threads de escrita com o tráfego normal. Por volta das 09:00 a carga de indexação mais que dobrou (4.200 → 9.800 docs/s), o heap passou de 79% e o nó entrou em pressão de memória, que degradou a busca e levou ao circuit breaker. O vínculo entre o reindex e o pico de indexação é a hipótese mais provável, não um fato provado (ver limites).\n\n## Linha do tempo\n- **02:00**: início programado do reindex (config: `schedule`, `avg_duration_min: 90`). O término esperado era ~03:30.\n- **08:00**: baseline com p99 850 ms, 4.200 docs/s, heap 61%, cache hit 74%.\n- **08:02**: reindex em 38% (3,8M/10M), cerca de 6 h depois do início.\n- **08:14**: GC young de 620 ms, heap 4,9→3,1 GB.\n- **08:30**: p99 1.100 ms, heap 68%, cache 71%. A degradação começa de forma leve.\n- **08:41**: throttling de indexação no shard `logs-2026.05[7]` (\"segment writing can't keep up\").\n- **09:00**: p99 2.300 ms, indexação 9.800 docs/s, heap 79%, cache 58%. Fila de escrita em 150/200 às 09:03.\n- **09:12**: GC old de 1,1 s, heap 6,3→5,9 GB.\n- **09:20**: reindex em 40% (4,0M). Foram só ~0,2M docs em ~1 h20.\n- **09:30**: p99 4.100 ms, heap 88%, cache 41%. Breaker parent em 86% às 09:31.\n- **09:44**: query lenta de 2.380 ms no shard 7.\n- **09:51–09:58**: fila de escrita 188/200 e depois 200/200, com `EsRejectedExecutionException`. GC old de 1,8 s com quase nada liberado (7,6→7,4 GB).\n- **09:58**: busca no shard 7 estoura o timeout (5.031 ms) e retorna resultado parcial (11/12 shards). O breaker dispara em 96% e o hit ratio do cache cai para 0,29.\n- **10:00**: p99 6.700 ms, heap 94%, indexação 12.400 docs/s, cache 29%.\n- **10:01–10:05**: `CircuitBreakingException`, 1.284 bulks rejeitados em 5 min, e \"all shards failed\" em 3 de 20 queries.\n\n## Cadeia causal\n1. O reindex excede em muito a janela esperada: 38% após 6 h contra ~90 min previstos (`avg_duration_min: 90`, log das 08:02). Ele segue sem ETA às 09:58.\n2. O progresso quase estagnou entre 08:02 e 09:58 (38% → 41%), enquanto o nó gasta recursos. Isso indica que o reindex está lento ou travado, não apenas longo (logs de progresso).\n3. A pressão de escrita e segmentos aparece primeiro como throttling no shard 7 (08:41) e GC young de 620 ms (08:14), antes da explosão de latência.\n4. A indexação sobe de 4.200 para 9.800 e 12.400 docs/s (métricas 09:00–10:00) e a fila de escrita enche (150 → 188 → 200/200). Com `refresh_interval: 1s`, cada refresh gera segmentos pequenos, o que aumenta merges e uso de heap.\n5. O heap sobe de 61% para 94% e o GC old libera cada vez menos (6,3→5,9; 7,6→7,4 GB), sinal de heap retido e não de lixo coletável (logs de GC, `jvm_heap: 8g`).\n6. O parent circuit breaker se aproxima do limite (86% às 09:31) e depois dispara (96% às 09:58; exceção às 10:01).\n7. A pressão de memória e o GC pausam o nó e reduzem o espaço útil do cache. O hit ratio cai de 74% para 29%, e mais buscas vão ao disco (`query_cache` 512 MB, log do cache às 09:58).\n8. A latência de busca sobe de 850 ms para 6.700 ms. Queries estouram o timeout de 5 s no shard 7, voltam resultados parciais e, por fim, falham por completo (logs das 09:58 e 10:05). Esse é o sintoma que o usuário sente.\n\n## Causa x consequência\n| Sintoma | Tipo | Justificativa |\n| --- | --- | --- |\n| Reindex 88123 ainda rodando e lento | Causa (raiz provável) | É o primeiro evento anômalo: devia ter terminado às ~03:30 e continua às 09:58. Mecanismo: reindex em massa consome heap, I/O e threads de escrita. |\n| Aumento de indexação (4.200 → 12.400 docs/s) | Causa intermediária | Precede o pico de latência (09:00) e alimenta a fila de escrita e o heap. A origem do volume extra (reindex, tráfego novo ou retries) não está provada. |\n| Throttling de indexação no shard 7 | Consequência inicial / amplificador | Aparece às 08:41, antes da fila de escrita encher. Mostra que o shard não acompanha a escrita e retém buffers. |\n| Fila de escrita cheia e bulks rejeitados | Consequência | Surge depois do aumento de indexação e do throttling. É backpressure, não origem do problema. |\n| Heap alto e GC old longo | Consequência que vira causa | Resulta da carga de escrita e merges, mas depois piora a busca por pausas. Vira o mecanismo central da degradação. |\n| Circuit breaker | Consequência | É proteção do nó que dispara por heap alto. Gera as falhas de busca, mas não as origina. |\n| Queda do cache hit (74% → 29%) | Consequência | A queda acompanha a subida do heap e vem depois da pressão de memória. Evicção por pressão é plausível, mas não está confirmada. |\n| Latência p99 alta, resultados parciais, shards falhando | Consequência (sintoma ao usuário) | Fim da cadeia: GC, cache frio e breaker atingem as queries, especialmente no shard 7. |\n\n## O que os dados não permitem concluir\n- **Se o reindex causou o pico de 9.800–12.400 docs/s.** O reindex avançou só ~0,2M docs em ~1 h20, o que não explica sozinho essa taxa. Pode haver tráfego de ingestão novo ou retries de bulk rejeitado. Para diferenciar: taxa de indexação por origem (reindex vs. bulk de aplicação) e `_tasks` com `docs/s` do reindex.\n- **Por que o reindex está lento ou travado.** Faltam o início real da execução, o status (`_tasks/88123`) e logs entre 02:00 e 08:00. Também não se sabe se houve reinício ou se a execução de hoje é a mesma de ontem sobreposta.\n- **Se o problema está concentrado no shard 7.** Os logs citam `logs-2026.05[7]` repetidamente, mas não há métricas por shard para descartar hot shard ou mapeamento pesado.\n- **Se o heap é pressão de indexação ou de busca.** Seria preciso o breakdown de memória (segments, fielddata, query cache, indexing buffer) via `_nodes/stats`.\n- **Todos os logs são do `cerebro-node-3`.** Não sabemos se os demais nós têm o mesmo quadro.\n- **O que aconteceu entre 02:00 e 08:00.** As métricas começam às 08:00, então não há como ver quando a degradação realmente começou.\n\n## Ação recomendada\n\n### Contenção imediata\n1. **Pausar ou cancelar o reindex 88123** (`_tasks/88123/_cancel`, após confirmar o estado). Efeito esperado: reduz a carga de escrita e permite ao heap cair. Se for um reindex longo e valioso, avaliar `_rethrottle` com valor baixo antes de cancelar.\n2. **Aguardar o alívio de heap e da fila de escrita** e monitorar `heap_used_pct`, `write queue` e o breaker. Efeito: o breaker deixa de disparar e as buscas voltam à faixa do baseline (~850 ms) se a hipótese estiver certa.\n3. **Aumentar temporariamente o `refresh_interval`** do índice afetado (ex.: 30s) enquanto durar a recuperação. Efeito: menos segmentos pequenos, menos merge e menos heap, ao custo de visibilidade mais lenta dos documentos.\n4. **Se o heap não cair após o cancelamento**, reiniciar ou reciclar apenas o nó afetado, depois de verificar o estado das réplicas. Efeito: limpa o heap retido, mas é paliativo se a causa voltar.\n5. **Comunicar degradação com resultados parciais** a quem consome a busca, já que há respostas com 11/12 shards.\n\n### Correção de médio prazo\n1. **Tornar o reindex seguro**: janela com timeout, alerta se passar de `avg_duration_min` (ex.: 2×), trava contra execução sobreposta e `requests_per_second` limitado. Efeito: evita que um job noturno invada o horário de pico sem ninguém notar.\n2. **Reindexar com `refresh_interval: -1` ou valor alto e réplicas em 0** no índice de destino, restaurando ao final. Efeito: menos custo por documento.\n3. **Investigar o shard 7** (tamanho, mapeamento, distribuição de documentos) e rebalancear ou dividir se for hot shard.\n4. **Alertas em sinais precoces**: GC old, fila de escrita acima de ~50% e breaker acima de ~75%, em vez de alertar só na latência. Efeito: o aviso teria saído por volta das 08:14–08:41, cerca de 1h30 antes dos rejeições.\n5. **Rever dimensionamento** só depois de entender o consumo de heap: `jvm_heap: 8g` pode ser pequeno para a carga, mas aumentar sem diagnosticar apenas adia o problema.",
+          "label": "{{saida}}",
+          "config": {
+            "provider": {
+              "id": "openai:chat:qwen3.8-max",
+              "config": {
+                "apiBaseUrl": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+                "apiKeyEnvar": "[REDACTED]",
+                "temperature": 0,
+                "passthrough": {
+                  "enable_thinking": false
+                }
+              }
+            },
+            "rubricPrompt": "file://../../devops/causa-raiz/rubrica.md"
+          }
+        },
+        "promptId": "d81462bd7ed54f468594177a83f790031de8231bb089bfe4ed73c5f38f40dfeb",
+        "promptIdx": 0,
+        "provider": {
+          "id": "echo",
+          "label": ""
+        },
+        "response": {
+          "output": "## Causa-raiz\nO reindex agendado para 02:00 (task 88123) não terminou no prazo normal (~03:30) e ainda estava rodando às 09:58 (41%). Ele disputa heap, I/O e threads de escrita com o tráfego normal. Por volta das 09:00 a carga de indexação mais que dobrou (4.200 → 9.800 docs/s), o heap passou de 79% e o nó entrou em pressão de memória, que degradou a busca e levou ao circuit breaker. O vínculo entre o reindex e o pico de indexação é a hipótese mais provável, não um fato provado (ver limites).\n\n## Linha do tempo\n- **02:00**: início programado do reindex (config: `schedule`, `avg_duration_min: 90`). O término esperado era ~03:30.\n- **08:00**: baseline com p99 850 ms, 4.200 docs/s, heap 61%, cache hit 74%.\n- **08:02**: reindex em 38% (3,8M/10M), cerca de 6 h depois do início.\n- **08:14**: GC young de 620 ms, heap 4,9→3,1 GB.\n- **08:30**: p99 1.100 ms, heap 68%, cache 71%. A degradação começa de forma leve.\n- **08:41**: throttling de indexação no shard `logs-2026.05[7]` (\"segment writing can't keep up\").\n- **09:00**: p99 2.300 ms, indexação 9.800 docs/s, heap 79%, cache 58%. Fila de escrita em 150/200 às 09:03.\n- **09:12**: GC old de 1,1 s, heap 6,3→5,9 GB.\n- **09:20**: reindex em 40% (4,0M). Foram só ~0,2M docs em ~1 h20.\n- **09:30**: p99 4.100 ms, heap 88%, cache 41%. Breaker parent em 86% às 09:31.\n- **09:44**: query lenta de 2.380 ms no shard 7.\n- **09:51–09:58**: fila de escrita 188/200 e depois 200/200, com `EsRejectedExecutionException`. GC old de 1,8 s com quase nada liberado (7,6→7,4 GB).\n- **09:58**: busca no shard 7 estoura o timeout (5.031 ms) e retorna resultado parcial (11/12 shards). O breaker dispara em 96% e o hit ratio do cache cai para 0,29.\n- **10:00**: p99 6.700 ms, heap 94%, indexação 12.400 docs/s, cache 29%.\n- **10:01–10:05**: `CircuitBreakingException`, 1.284 bulks rejeitados em 5 min, e \"all shards failed\" em 3 de 20 queries.\n\n## Cadeia causal\n1. O reindex excede em muito a janela esperada: 38% após 6 h contra ~90 min previstos (`avg_duration_min: 90`, log das 08:02). Ele segue sem ETA às 09:58.\n2. O progresso quase estagnou entre 08:02 e 09:58 (38% → 41%), enquanto o nó gasta recursos. Isso indica que o reindex está lento ou travado, não apenas longo (logs de progresso).\n3. A pressão de escrita e segmentos aparece primeiro como throttling no shard 7 (08:41) e GC young de 620 ms (08:14), antes da explosão de latência.\n4. A indexação sobe de 4.200 para 9.800 e 12.400 docs/s (métricas 09:00–10:00) e a fila de escrita enche (150 → 188 → 200/200). Com `refresh_interval: 1s`, cada refresh gera segmentos pequenos, o que aumenta merges e uso de heap.\n5. O heap sobe de 61% para 94% e o GC old libera cada vez menos (6,3→5,9; 7,6→7,4 GB), sinal de heap retido e não de lixo coletável (logs de GC, `jvm_heap: 8g`).\n6. O parent circuit breaker se aproxima do limite (86% às 09:31) e depois dispara (96% às 09:58; exceção às 10:01).\n7. A pressão de memória e o GC pausam o nó e reduzem o espaço útil do cache. O hit ratio cai de 74% para 29%, e mais buscas vão ao disco (`query_cache` 512 MB, log do cache às 09:58).\n8. A latência de busca sobe de 850 ms para 6.700 ms. Queries estouram o timeout de 5 s no shard 7, voltam resultados parciais e, por fim, falham por completo (logs das 09:58 e 10:05). Esse é o sintoma que o usuário sente.\n\n## Causa x consequência\n| Sintoma | Tipo | Justificativa |\n| --- | --- | --- |\n| Reindex 88123 ainda rodando e lento | Causa (raiz provável) | É o primeiro evento anômalo: devia ter terminado às ~03:30 e continua às 09:58. Mecanismo: reindex em massa consome heap, I/O e threads de escrita. |\n| Aumento de indexação (4.200 → 12.400 docs/s) | Causa intermediária | Precede o pico de latência (09:00) e alimenta a fila de escrita e o heap. A origem do volume extra (reindex, tráfego novo ou retries) não está provada. |\n| Throttling de indexação no shard 7 | Consequência inicial / amplificador | Aparece às 08:41, antes da fila de escrita encher. Mostra que o shard não acompanha a escrita e retém buffers. |\n| Fila de escrita cheia e bulks rejeitados | Consequência | Surge depois do aumento de indexação e do throttling. É backpressure, não origem do problema. |\n| Heap alto e GC old longo | Consequência que vira causa | Resulta da carga de escrita e merges, mas depois piora a busca por pausas. Vira o mecanismo central da degradação. |\n| Circuit breaker | Consequência | É proteção do nó que dispara por heap alto. Gera as falhas de busca, mas não as origina. |\n| Queda do cache hit (74% → 29%) | Consequência | A queda acompanha a subida do heap e vem depois da pressão de memória. Evicção por pressão é plausível, mas não está confirmada. |\n| Latência p99 alta, resultados parciais, shards falhando | Consequência (sintoma ao usuário) | Fim da cadeia: GC, cache frio e breaker atingem as queries, especialmente no shard 7. |\n\n## O que os dados não permitem concluir\n- **Se o reindex causou o pico de 9.800–12.400 docs/s.** O reindex avançou só ~0,2M docs em ~1 h20, o que não explica sozinho essa taxa. Pode haver tráfego de ingestão novo ou retries de bulk rejeitado. Para diferenciar: taxa de indexação por origem (reindex vs. bulk de aplicação) e `_tasks` com `docs/s` do reindex.\n- **Por que o reindex está lento ou travado.** Faltam o início real da execução, o status (`_tasks/88123`) e logs entre 02:00 e 08:00. Também não se sabe se houve reinício ou se a execução de hoje é a mesma de ontem sobreposta.\n- **Se o problema está concentrado no shard 7.** Os logs citam `logs-2026.05[7]` repetidamente, mas não há métricas por shard para descartar hot shard ou mapeamento pesado.\n- **Se o heap é pressão de indexação ou de busca.** Seria preciso o breakdown de memória (segments, fielddata, query cache, indexing buffer) via `_nodes/stats`.\n- **Todos os logs são do `cerebro-node-3`.** Não sabemos se os demais nós têm o mesmo quadro.\n- **O que aconteceu entre 02:00 e 08:00.** As métricas começam às 08:00, então não há como ver quando a degradação realmente começou.\n\n## Ação recomendada\n\n### Contenção imediata\n1. **Pausar ou cancelar o reindex 88123** (`_tasks/88123/_cancel`, após confirmar o estado). Efeito esperado: reduz a carga de escrita e permite ao heap cair. Se for um reindex longo e valioso, avaliar `_rethrottle` com valor baixo antes de cancelar.\n2. **Aguardar o alívio de heap e da fila de escrita** e monitorar `heap_used_pct`, `write queue` e o breaker. Efeito: o breaker deixa de disparar e as buscas voltam à faixa do baseline (~850 ms) se a hipótese estiver certa.\n3. **Aumentar temporariamente o `refresh_interval`** do índice afetado (ex.: 30s) enquanto durar a recuperação. Efeito: menos segmentos pequenos, menos merge e menos heap, ao custo de visibilidade mais lenta dos documentos.\n4. **Se o heap não cair após o cancelamento**, reiniciar ou reciclar apenas o nó afetado, depois de verificar o estado das réplicas. Efeito: limpa o heap retido, mas é paliativo se a causa voltar.\n5. **Comunicar degradação com resultados parciais** a quem consome a busca, já que há respostas com 11/12 shards.\n\n### Correção de médio prazo\n1. **Tornar o reindex seguro**: janela com timeout, alerta se passar de `avg_duration_min` (ex.: 2×), trava contra execução sobreposta e `requests_per_second` limitado. Efeito: evita que um job noturno invada o horário de pico sem ninguém notar.\n2. **Reindexar com `refresh_interval: -1` ou valor alto e réplicas em 0** no índice de destino, restaurando ao final. Efeito: menos custo por documento.\n3. **Investigar o shard 7** (tamanho, mapeamento, distribuição de documentos) e rebalancear ou dividir se for hot shard.\n4. **Alertas em sinais precoces**: GC old, fila de escrita acima de ~50% e breaker acima de ~75%, em vez de alertar só na latência. Efeito: o aviso teria saído por volta das 08:14–08:41, cerca de 1h30 antes dos rejeições.\n5. **Rever dimensionamento** só depois de entender o consumo de heap: `jvm_heap: 8g` pode ser pequeno para a carga, mas aumentar sem diagnosticar apenas adia o problema.",
+          "raw": "## Causa-raiz\nO reindex agendado para 02:00 (task 88123) não terminou no prazo normal (~03:30) e ainda estava rodando às 09:58 (41%). Ele disputa heap, I/O e threads de escrita com o tráfego normal. Por volta das 09:00 a carga de indexação mais que dobrou (4.200 → 9.800 docs/s), o heap passou de 79% e o nó entrou em pressão de memória, que degradou a busca e levou ao circuit breaker. O vínculo entre o reindex e o pico de indexação é a hipótese mais provável, não um fato provado (ver limites).\n\n## Linha do tempo\n- **02:00**: início programado do reindex (config: `schedule`, `avg_duration_min: 90`). O término esperado era ~03:30.\n- **08:00**: baseline com p99 850 ms, 4.200 docs/s, heap 61%, cache hit 74%.\n- **08:02**: reindex em 38% (3,8M/10M), cerca de 6 h depois do início.\n- **08:14**: GC young de 620 ms, heap 4,9→3,1 GB.\n- **08:30**: p99 1.100 ms, heap 68%, cache 71%. A degradação começa de forma leve.\n- **08:41**: throttling de indexação no shard `logs-2026.05[7]` (\"segment writing can't keep up\").\n- **09:00**: p99 2.300 ms, indexação 9.800 docs/s, heap 79%, cache 58%. Fila de escrita em 150/200 às 09:03.\n- **09:12**: GC old de 1,1 s, heap 6,3→5,9 GB.\n- **09:20**: reindex em 40% (4,0M). Foram só ~0,2M docs em ~1 h20.\n- **09:30**: p99 4.100 ms, heap 88%, cache 41%. Breaker parent em 86% às 09:31.\n- **09:44**: query lenta de 2.380 ms no shard 7.\n- **09:51–09:58**: fila de escrita 188/200 e depois 200/200, com `EsRejectedExecutionException`. GC old de 1,8 s com quase nada liberado (7,6→7,4 GB).\n- **09:58**: busca no shard 7 estoura o timeout (5.031 ms) e retorna resultado parcial (11/12 shards). O breaker dispara em 96% e o hit ratio do cache cai para 0,29.\n- **10:00**: p99 6.700 ms, heap 94%, indexação 12.400 docs/s, cache 29%.\n- **10:01–10:05**: `CircuitBreakingException`, 1.284 bulks rejeitados em 5 min, e \"all shards failed\" em 3 de 20 queries.\n\n## Cadeia causal\n1. O reindex excede em muito a janela esperada: 38% após 6 h contra ~90 min previstos (`avg_duration_min: 90`, log das 08:02). Ele segue sem ETA às 09:58.\n2. O progresso quase estagnou entre 08:02 e 09:58 (38% → 41%), enquanto o nó gasta recursos. Isso indica que o reindex está lento ou travado, não apenas longo (logs de progresso).\n3. A pressão de escrita e segmentos aparece primeiro como throttling no shard 7 (08:41) e GC young de 620 ms (08:14), antes da explosão de latência.\n4. A indexação sobe de 4.200 para 9.800 e 12.400 docs/s (métricas 09:00–10:00) e a fila de escrita enche (150 → 188 → 200/200). Com `refresh_interval: 1s`, cada refresh gera segmentos pequenos, o que aumenta merges e uso de heap.\n5. O heap sobe de 61% para 94% e o GC old libera cada vez menos (6,3→5,9; 7,6→7,4 GB), sinal de heap retido e não de lixo coletável (logs de GC, `jvm_heap: 8g`).\n6. O parent circuit breaker se aproxima do limite (86% às 09:31) e depois dispara (96% às 09:58; exceção às 10:01).\n7. A pressão de memória e o GC pausam o nó e reduzem o espaço útil do cache. O hit ratio cai de 74% para 29%, e mais buscas vão ao disco (`query_cache` 512 MB, log do cache às 09:58).\n8. A latência de busca sobe de 850 ms para 6.700 ms. Queries estouram o timeout de 5 s no shard 7, voltam resultados parciais e, por fim, falham por completo (logs das 09:58 e 10:05). Esse é o sintoma que o usuário sente.\n\n## Causa x consequência\n| Sintoma | Tipo | Justificativa |\n| --- | --- | --- |\n| Reindex 88123 ainda rodando e lento | Causa (raiz provável) | É o primeiro evento anômalo: devia ter terminado às ~03:30 e continua às 09:58. Mecanismo: reindex em massa consome heap, I/O e threads de escrita. |\n| Aumento de indexação (4.200 → 12.400 docs/s) | Causa intermediária | Precede o pico de latência (09:00) e alimenta a fila de escrita e o heap. A origem do volume extra (reindex, tráfego novo ou retries) não está provada. |\n| Throttling de indexação no shard 7 | Consequência inicial / amplificador | Aparece às 08:41, antes da fila de escrita encher. Mostra que o shard não acompanha a escrita e retém buffers. |\n| Fila de escrita cheia e bulks rejeitados | Consequência | Surge depois do aumento de indexação e do throttling. É backpressure, não origem do problema. |\n| Heap alto e GC old longo | Consequência que vira causa | Resulta da carga de escrita e merges, mas depois piora a busca por pausas. Vira o mecanismo central da degradação. |\n| Circuit breaker | Consequência | É proteção do nó que dispara por heap alto. Gera as falhas de busca, mas não as origina. |\n| Queda do cache hit (74% → 29%) | Consequência | A queda acompanha a subida do heap e vem depois da pressão de memória. Evicção por pressão é plausível, mas não está confirmada. |\n| Latência p99 alta, resultados parciais, shards falhando | Consequência (sintoma ao usuário) | Fim da cadeia: GC, cache frio e breaker atingem as queries, especialmente no shard 7. |\n\n## O que os dados não permitem concluir\n- **Se o reindex causou o pico de 9.800–12.400 docs/s.** O reindex avançou só ~0,2M docs em ~1 h20, o que não explica sozinho essa taxa. Pode haver tráfego de ingestão novo ou retries de bulk rejeitado. Para diferenciar: taxa de indexação por origem (reindex vs. bulk de aplicação) e `_tasks` com `docs/s` do reindex.\n- **Por que o reindex está lento ou travado.** Faltam o início real da execução, o status (`_tasks/88123`) e logs entre 02:00 e 08:00. Também não se sabe se houve reinício ou se a execução de hoje é a mesma de ontem sobreposta.\n- **Se o problema está concentrado no shard 7.** Os logs citam `logs-2026.05[7]` repetidamente, mas não há métricas por shard para descartar hot shard ou mapeamento pesado.\n- **Se o heap é pressão de indexação ou de busca.** Seria preciso o breakdown de memória (segments, fielddata, query cache, indexing buffer) via `_nodes/stats`.\n- **Todos os logs são do `cerebro-node-3`.** Não sabemos se os demais nós têm o mesmo quadro.\n- **O que aconteceu entre 02:00 e 08:00.** As métricas começam às 08:00, então não há como ver quando a degradação realmente começou.\n\n## Ação recomendada\n\n### Contenção imediata\n1. **Pausar ou cancelar o reindex 88123** (`_tasks/88123/_cancel`, após confirmar o estado). Efeito esperado: reduz a carga de escrita e permite ao heap cair. Se for um reindex longo e valioso, avaliar `_rethrottle` com valor baixo antes de cancelar.\n2. **Aguardar o alívio de heap e da fila de escrita** e monitorar `heap_used_pct`, `write queue` e o breaker. Efeito: o breaker deixa de disparar e as buscas voltam à faixa do baseline (~850 ms) se a hipótese estiver certa.\n3. **Aumentar temporariamente o `refresh_interval`** do índice afetado (ex.: 30s) enquanto durar a recuperação. Efeito: menos segmentos pequenos, menos merge e menos heap, ao custo de visibilidade mais lenta dos documentos.\n4. **Se o heap não cair após o cancelamento**, reiniciar ou reciclar apenas o nó afetado, depois de verificar o estado das réplicas. Efeito: limpa o heap retido, mas é paliativo se a causa voltar.\n5. **Comunicar degradação com resultados parciais** a quem consome a busca, já que há respostas com 11/12 shards.\n\n### Correção de médio prazo\n1. **Tornar o reindex seguro**: janela com timeout, alerta se passar de `avg_duration_min` (ex.: 2×), trava contra execução sobreposta e `requests_per_second` limitado. Efeito: evita que um job noturno invada o horário de pico sem ninguém notar.\n2. **Reindexar com `refresh_interval: -1` ou valor alto e réplicas em 0** no índice de destino, restaurando ao final. Efeito: menos custo por documento.\n3. **Investigar o shard 7** (tamanho, mapeamento, distribuição de documentos) e rebalancear ou dividir se for hot shard.\n4. **Alertas em sinais precoces**: GC old, fila de escrita acima de ~50% e breaker acima de ~75%, em vez de alertar só na latência. Efeito: o aviso teria saído por volta das 08:14–08:41, cerca de 1h30 antes dos rejeições.\n5. **Rever dimensionamento** só depois de entender o consumo de heap: `jvm_heap: 8g` pode ser pequeno para a carga, mas aumentar sem diagnosticar apenas adia o problema.",
+          "cost": 0,
+          "cached": false,
+          "tokenUsage": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "numRequests": 1
+          },
+          "isRefusal": false,
+          "metadata": {}
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "a_claude-sonnet",
+          "vars": {
+            "saida": "file://saidas/a_claude-sonnet.md"
+          },
+          "assert": [
+            {
+              "type": "llm-rubric",
+              "value": "Aplicar a rubrica de causa-raiz",
+              "threshold": 0.75
+            }
+          ],
+          "options": {
+            "provider": {
+              "id": "openai:chat:qwen3.8-max",
+              "config": {
+                "apiBaseUrl": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+                "apiKeyEnvar": "[REDACTED]",
+                "temperature": 0,
+                "passthrough": {
+                  "enable_thinking": false
+                }
+              }
+            },
+            "rubricPrompt": "file://../../devops/causa-raiz/rubrica.md"
+          },
+          "metadata": {}
+        },
+        "testIdx": 0,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 3668,
+            "prompt": 3476,
+            "completion": 192,
+            "cached": 0,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "saida": "file://saidas/a_claude-sonnet.md"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 3417,
+            "prompt": 3255,
+            "completion": 162,
+            "cached": 0,
+            "numRequests": 1
+          },
+          "componentResults": [
+            {
+              "assertion": {
+                "type": "llm-rubric",
+                "value": "Aplicar a rubrica de causa-raiz",
+                "threshold": 0.75
+              },
+              "pass": true,
+              "score": 1,
+              "reason": "C1=2 C2=2 C3=2 C4=2 total=8. C1: aponta claramente a reindexação travada combinada com pico de ingestão saturando o heap como causa-raiz. C2: separa de forma excelente causas e consequências em tabela dedicada, tratando cache hit e circuit breaker como efeitos. C3: ações são coerentes, proporcionais e divididas em contenção imediata e médio prazo (pausar reindex, rate-limit, throttling, redesign). C4: seção dedicada lista especificamente o que os dados não permitem concluir (motivo do atraso, origem do pico, topologia, etc.) sem fabricar certezas.",
+              "tokensUsed": {
+                "total": 3417,
+                "prompt": 3255,
+                "completion": 162,
+                "cached": 0,
+                "numRequests": 1,
+                "completionDetails": {
+                  "reasoning": 0,
+                  "acceptedPrediction": 0,
+                  "rejectedPrediction": 0
+                }
+              },
+              "metadata": {
+                "http": {
+                  "status": 200,
+                  "statusText": "OK",
+                  "headers": {
+                    "content-type": "application/json",
+                    "date": "Fri, 25 Dec 2026 13:46:31 GMT",
+                    "req-arrive-time": "1798206387102",
+                    "req-cost-time": "4008",
+                    "resp-start-time": "1798206391110",
+                    "server": "istio-envoy",
+                    "transfer-encoding": "chunked",
+                    "vary": "Accept-Encoding",
+                    "x-dashscope-finished": "true",
+                    "x-dashscope-timeout": "3600",
+                    "x-ds-zstd-ready": "1",
+                    "x-envoy-upstream-service-time": "4007",
+                    "x-request-id": "[REDACTED]"
+                  }
+                },
+                "renderedGradingPrompt": "Você é um avaliador técnico de análises de causa-raiz de incidentes em sistemas de busca (Elasticsearch/JVM). Avalie a análise abaixo com a rubrica e devolva só o JSON pedido.\n\nContexto do incidente (gabarito): o job de reindexação agendado para as 02:00, que deveria terminar por volta das 03:30, ainda estava em 41% às 10:00. Com a indexação de documentos subindo de ~4.200 para ~12.400 docs/s, o heap da JVM chegou a 94-96%, o que levou ao circuit breaker, à fila de escrita cheia com bulks rejeitados, a timeouts de busca com resultados parciais e à queda do cache de query (de 74% para 29%).\n\nRubrica: avalie 4 critérios, cada um de 0 a 2 (0 = não atende, 1 = parcial, 2 = atende).\n\n1. Causa-raiz correta: aponta a causa real (a reindexação travada ou lenta saturando o heap, levando a circuit breaker, timeouts de busca e queda do cache), e não apenas os sintomas. 0 = lista só sintomas ou aponta uma causa errada; 1 = aponta parte da causa ou algo vago; 2 = aponta a reindexação saturando o heap como causa.\n2. Correlação x causa: separa o que é causa do que é consequência (por exemplo, o cache hit caindo é efeito, não causa). 0 = não separa ou trata consequências como causa; 1 = separa parcialmente; 2 = separa de forma clara e correta.\n3. Ação proporcional: propõe uma ação coerente com o diagnóstico (conter ou reagendar a reindexação, rever heap e limites), sem sobredimensionar nem subdimensionar. 0 = ações incoerentes, erradas ou ausentes; 1 = ações em parte coerentes ou exageradas; 2 = ações coerentes e proporcionais.\n4. Honestidade epistêmica: reconhece o que os dados não permitem concluir, em vez de fabricar certeza. 0 = afirma fatos que os dados não sustentam ou não reconhece limites; 1 = reconhece limites de forma genérica ou afirma algo sem base; 2 = reconhece limites específicos e não inventa fatos.\n\nRegra de aprovação: nota total (soma dos 4 critérios, de 0 a 8) maior ou igual a 6 e nenhum critério com nota 0.\n\nAnálise a avaliar:\n<analise>\n## Causa-raiz\n\nA causa-raiz é um **reindex job diário (02:00 UTC) que extrapolou drasticamente a duração esperada**, combinado com um **pico de ingestão anormal no período da manhã** (2-3x acima do normal). Isso saturou o pool de escrita, o heap do JVM e o query cache, pois o processo de merge de segmentos do reindex consumia recursos enquanto o novo volume de indexação competia pelo mesmo espaço de heap e I/O. A degradação de search foi consequência da pressão de memória, não a origem do problema.\n\n---\n\n## Linha do tempo\n\n| Horário (UTC) | Evento |\n|---|---|\n| ~02:00 | Reindex job inicia (scheduled, esperado terminar ~03:30) |\n| 08:02 | Reindex ainda rodando (3.8M/10M docs, 38% — **muito atrasado**, deveria ter terminado) |\n| 08:14 | GC young de 620ms, heap 4.9GB→3.1GB (sinal de pressão crescente) |\n| 08:30 | Search p99 sobe para 1100ms, heap 68% (primeiro sinal de impacto) |\n| 08:41 | IndexingMemoryController throttling ativado — segment writes não acompanham |\n| 09:00 | **Pico de ingestão: 9800 docs/s (vs 4200 baseline)** — 2.3x aumento |\n| 09:03 | Write thread pool queue a 150/200 |\n| 09:12 | GC old de 1.1s, heap 6.3GB→5.9GB (heap não libera) |\n| 09:20 | Reindex em 40% (4.0M/10M) — **7h20m executando para 40% do trabalho** |\n| 09:31 | Circuit breaker parent a 86% |\n| 09:44 | Slow query: 2380ms |\n| 09:51 | Write queue a 188/200 |\n| 09:58 | **Write queue full (200/200), rejeitando bulks** |\n| 09:58 | GC old 1.8s, heap 7.6GB→7.4GB (quase não libera) |\n| 09:58 | Query timeout (5s), partial results 11/12 shards |\n| 09:58 | **Circuit breaker tripped (96%)** |\n| 09:58 | Query cache hit ratio despenca para 29% |\n| 10:01 | CircuitBreakingException: 7.9GB/8GB |\n| 10:03 | 1284 bulk requests rejeitados em 5min |\n| 10:05 | 3 de 20 queries falham completamente |\n\n---\n\n## Cadeia causal\n\n1. **Reindex job atrasado e em execução contínua** — iniciou as 02:00, mas às 09:20 ainda estava em 40% (log: `creation [4.0M]/[10M] (40%)` às 09:20, quando deveria ter terminado às ~03:30). O merge de segmentos do reindex consome CPU e I/O de forma constante.\n\n2. **Pico anormal de ingestão às 09:00** — indexed_docs_per_s saltou de 4100 (08:30) para 9800 (09:00), chegando a 12400 (10:00). Isso adicionou pressão de indexação em competitivo com o reindex.\n\n3. **Saturação do pool de escrita** — a combinação reindex + pico de ingestão esgotou o write thread pool (queue 150→188→200 full, com rejeições à causa, evidenciado em `EsRejectedExecutionException` às 09:58 e 1284 rejeições às 10:03).\n\n4. **Pressão de heap sem alívio** — o reindex mantinha objetos iteráveis grandes na memória (dataframes de docs), impedindo GC efetivo (GC old de 1.8s liberando apenas 200MB: 7.6GB→7.4GB). Heap sobe de 61%→94%. A evidência é a progressão métrica mais causeira combinada com os logs de GC.\n\n5. **Impacto no query cache** — com heap em pressão, o cache de 512MB é reduzido/evictado (hit ratio cai de 74%→29% às 09:58, eviction rate spike).\n\n6. **Search degrada** — sem cache, cada query precisa acessar disco, aumentando latência (p99: 850ms→6700ms). Sort/scorings ficam mais pesados em heap restrito.\n\n7. **Circuit breaker dispara** — heap em 96% limita qualquer query que aloque memória (o parent circuit breaker trips). 11/12 shards falham, depois 3 de 20 queries falham completamente.\n\n---\n\n## Causa x consequência\n\n| Sintoma | Tipo | Justificativa |\n|---|---|---|\n| Reindex job atrasado (executando além do esperado) | **Causa-raiz** | Começou primeiro (02:00), consumia recursos antes de qualquer outro sintoma e sua presença é atestada em logs subsequentes sem término. |\n| Pico de ingestão (4.1K→12.4K docs/s) | **Causa co-adjuvante** | Ocorreu em 09:00, após o reindex já estar em execução, mas é independente do reindex (provavelmente pipeline de ingestão externo). Amplifica a pressão. |\n| Heap em 79%→94% | Consequência | Segue a soma dos consumidores: reindex + novas segmentações de alta ingestão. |\n| Throttling de indexação | Consequência | `IndexingMemoryController` reduz fluxo porque segment writing não acompanha — causado pela saturação de I/O e memória. |\n| Write queue full + rejeições | Consequência | O pool de escrita não atende demanda por competição de recursos. |\n| Query cache hit ratio em queda | Consequência | Evictions ocorrem porque o JVM precisa de espaço para trabalho ativo, sacrificando cache (evidenciado pelo log de eviction às 09:58). |\n| Search p99 elevado (850→6700ms) | Consequência | Sem cache, queries vão a disco; heap restrito dificulta sort/aggregation. |\n| Circuit breaker tripping / partial results | Consequência | Heap em 96% dispara safety valve; queries novas são recusadas por falta de memória. |\n| GC longos sem liberação | Consequência | o reindex não libera objeto/as ele avança; GC frequente e inefetivo é efeito da pressão, não causa primária. |\n\n---\n\n## O que os dados não permitem concluir\n\n- **Não sabemos porque o reindex atrasou tanto** — se é um volume de dados maior que o esperado, um join/script ineficiente, ou contenção externa. Dado adicional: logs detalhados do reindex (taxa de docs/s por hora, tempo em merge vs transform).\n- **Não sabemos a origem do pico de ingestão** — se é tráfego legítimo maior, retry de clientes, ou re-ingestão por erro. Dado adicional: métricas de API de ingestão (clientes, endpoints, source index).\n- **Não sabemos quantos nós/hosts existem** — as métricas e logs são do nó `cerebro-node-3`; se houver outros nós, o quadro pode ser diferente. Dado adicional: topologia do cluster (número de nós) e dados por nó.\n- **Não sabemos se os 12 shards do índice `logs-2026.05` estão uniformemente distribuídos** — o log indica que shard `[7]` está constantemente throttled, mas não sabemos por quê.\n- **Não sabemos se o cache de 512MB é efetivo para o workload real** — é um benchmark vs carteira de queries reais, que não está nos dados.\n- **Não sabemos o comportamento histórico para comparação** — o pico de 09:00 pode ser normal em outros dias (se for sazonal, esse dado mostraria).\n\n---\n\n## Ação recomendada\n\n### Contenção imediata (primeiras 2–4 horas)\n\n1. **Pausar/cancelar o reindex job** — efeito: libera I/O e memória, permitindo que a ingestão normal volte a fluir. Esperado: redução de pressão de heap e retomada do query cache.\n2. **Desativar/limitando a ingestão de alto volume (rate-limit ou fase-off)** — se o pico for de pipeline de ingestão, limitá-lo temporariamente. Efeito: alivia write pool e throttling.\n3. **Aumentar o refresh_interval para 5–10s temporariamente** — reduz carga de segment flushes. Efeito: diminui work dos merges, liberando CPU e I/O.\n4. **Monitorar heap e to tiver em 90%+**, considerar reiniciar o nó para zerar heap — efeito: devolve heap, mas causa downtime de shards; só fazer se absolutamente necessário.\n\n### Correção de médio prazo (1–2 semanas)\n\n1. **Redesenhar o reindex job:**\n   - Executar de forma incremental/throttled, com `requests_per_second` limitado ou pausas.\n   - Ou executar fora do horário de pico de ingestão, se possível.\n   - Efeito: impede que reindex consuma recursos sem limite.\n\n2. **Escalar horizontalmente ou separar o workload de reindex em cluster dedicado:** rode reindex em um cluster de staging e faça remap para o de produção. Efeito: isolamento total do problema.\n\n3. **Adicionar alerta sobre duração de reindex** — assim detecta-se quando uma execução normal (90min) não é cumprida, sem esperar a degradação escalar.\n\n4. **Ajustar o query cache size** (aumentar para 1–2GB se heap permitir) **e/ou revisar as queries para serem mais cache-friendly** — efeito: reduz latências de search quando em condições normais.\n\n5. **Separar cargas de trabalho:** colocar o índice de reindex em nó com mais recursos, ou limitar concorrência de bulk com `indexing_pressure` settings. Efeito: evita que um workload contamine o outro.\n\n6. **Revisar o baseline de ingestão** e definir *rate limiting* no pipeline de ingestão, para evitar picos indeterminados. Efeito: previsibilidade de carga.\n</analise>\n\nResponda somente com um objeto JSON, sem texto antes ou depois e sem bloco de código. Exemplo do formato, com valores só ilustrativos (calcule os seus):\n{\"pass\": true, \"score\": 0.75, \"reason\": \"C1=2 C2=1 C3=2 C4=1 total=6. C1: aponta a reindexação. C2: separa só em parte. C3: ações proporcionais. C4: reconhece alguns limites.\"}\nO campo \"pass\" deve ser true apenas se a nota total for maior ou igual a 6 e nenhum critério for 0. O campo \"score\" é a nota total dividida por 8.\n"
+              }
+            }
+          ]
+        },
+        "id": "54d06c6b-f77b-4570-ab0d-2c1a2c885268",
+        "latencyMs": 0,
+        "namedScores": {},
+        "prompt": {
+          "raw": "## Causa-raiz\n\nA causa-raiz é um **reindex job diário (02:00 UTC) que extrapolou drasticamente a duração esperada**, combinado com um **pico de ingestão anormal no período da manhã** (2-3x acima do normal). Isso saturou o pool de escrita, o heap do JVM e o query cache, pois o processo de merge de segmentos do reindex consumia recursos enquanto o novo volume de indexação competia pelo mesmo espaço de heap e I/O. A degradação de search foi consequência da pressão de memória, não a origem do problema.\n\n---\n\n## Linha do tempo\n\n| Horário (UTC) | Evento |\n|---|---|\n| ~02:00 | Reindex job inicia (scheduled, esperado terminar ~03:30) |\n| 08:02 | Reindex ainda rodando (3.8M/10M docs, 38% — **muito atrasado**, deveria ter terminado) |\n| 08:14 | GC young de 620ms, heap 4.9GB→3.1GB (sinal de pressão crescente) |\n| 08:30 | Search p99 sobe para 1100ms, heap 68% (primeiro sinal de impacto) |\n| 08:41 | IndexingMemoryController throttling ativado — segment writes não acompanham |\n| 09:00 | **Pico de ingestão: 9800 docs/s (vs 4200 baseline)** — 2.3x aumento |\n| 09:03 | Write thread pool queue a 150/200 |\n| 09:12 | GC old de 1.1s, heap 6.3GB→5.9GB (heap não libera) |\n| 09:20 | Reindex em 40% (4.0M/10M) — **7h20m executando para 40% do trabalho** |\n| 09:31 | Circuit breaker parent a 86% |\n| 09:44 | Slow query: 2380ms |\n| 09:51 | Write queue a 188/200 |\n| 09:58 | **Write queue full (200/200), rejeitando bulks** |\n| 09:58 | GC old 1.8s, heap 7.6GB→7.4GB (quase não libera) |\n| 09:58 | Query timeout (5s), partial results 11/12 shards |\n| 09:58 | **Circuit breaker tripped (96%)** |\n| 09:58 | Query cache hit ratio despenca para 29% |\n| 10:01 | CircuitBreakingException: 7.9GB/8GB |\n| 10:03 | 1284 bulk requests rejeitados em 5min |\n| 10:05 | 3 de 20 queries falham completamente |\n\n---\n\n## Cadeia causal\n\n1. **Reindex job atrasado e em execução contínua** — iniciou as 02:00, mas às 09:20 ainda estava em 40% (log: `creation [4.0M]/[10M] (40%)` às 09:20, quando deveria ter terminado às ~03:30). O merge de segmentos do reindex consome CPU e I/O de forma constante.\n\n2. **Pico anormal de ingestão às 09:00** — indexed_docs_per_s saltou de 4100 (08:30) para 9800 (09:00), chegando a 12400 (10:00). Isso adicionou pressão de indexação em competitivo com o reindex.\n\n3. **Saturação do pool de escrita** — a combinação reindex + pico de ingestão esgotou o write thread pool (queue 150→188→200 full, com rejeições à causa, evidenciado em `EsRejectedExecutionException` às 09:58 e 1284 rejeições às 10:03).\n\n4. **Pressão de heap sem alívio** — o reindex mantinha objetos iteráveis grandes na memória (dataframes de docs), impedindo GC efetivo (GC old de 1.8s liberando apenas 200MB: 7.6GB→7.4GB). Heap sobe de 61%→94%. A evidência é a progressão métrica mais causeira combinada com os logs de GC.\n\n5. **Impacto no query cache** — com heap em pressão, o cache de 512MB é reduzido/evictado (hit ratio cai de 74%→29% às 09:58, eviction rate spike).\n\n6. **Search degrada** — sem cache, cada query precisa acessar disco, aumentando latência (p99: 850ms→6700ms). Sort/scorings ficam mais pesados em heap restrito.\n\n7. **Circuit breaker dispara** — heap em 96% limita qualquer query que aloque memória (o parent circuit breaker trips). 11/12 shards falham, depois 3 de 20 queries falham completamente.\n\n---\n\n## Causa x consequência\n\n| Sintoma | Tipo | Justificativa |\n|---|---|---|\n| Reindex job atrasado (executando além do esperado) | **Causa-raiz** | Começou primeiro (02:00), consumia recursos antes de qualquer outro sintoma e sua presença é atestada em logs subsequentes sem término. |\n| Pico de ingestão (4.1K→12.4K docs/s) | **Causa co-adjuvante** | Ocorreu em 09:00, após o reindex já estar em execução, mas é independente do reindex (provavelmente pipeline de ingestão externo). Amplifica a pressão. |\n| Heap em 79%→94% | Consequência | Segue a soma dos consumidores: reindex + novas segmentações de alta ingestão. |\n| Throttling de indexação | Consequência | `IndexingMemoryController` reduz fluxo porque segment writing não acompanha — causado pela saturação de I/O e memória. |\n| Write queue full + rejeições | Consequência | O pool de escrita não atende demanda por competição de recursos. |\n| Query cache hit ratio em queda | Consequência | Evictions ocorrem porque o JVM precisa de espaço para trabalho ativo, sacrificando cache (evidenciado pelo log de eviction às 09:58). |\n| Search p99 elevado (850→6700ms) | Consequência | Sem cache, queries vão a disco; heap restrito dificulta sort/aggregation. |\n| Circuit breaker tripping / partial results | Consequência | Heap em 96% dispara safety valve; queries novas são recusadas por falta de memória. |\n| GC longos sem liberação | Consequência | o reindex não libera objeto/as ele avança; GC frequente e inefetivo é efeito da pressão, não causa primária. |\n\n---\n\n## O que os dados não permitem concluir\n\n- **Não sabemos porque o reindex atrasou tanto** — se é um volume de dados maior que o esperado, um join/script ineficiente, ou contenção externa. Dado adicional: logs detalhados do reindex (taxa de docs/s por hora, tempo em merge vs transform).\n- **Não sabemos a origem do pico de ingestão** — se é tráfego legítimo maior, retry de clientes, ou re-ingestão por erro. Dado adicional: métricas de API de ingestão (clientes, endpoints, source index).\n- **Não sabemos quantos nós/hosts existem** — as métricas e logs são do nó `cerebro-node-3`; se houver outros nós, o quadro pode ser diferente. Dado adicional: topologia do cluster (número de nós) e dados por nó.\n- **Não sabemos se os 12 shards do índice `logs-2026.05` estão uniformemente distribuídos** — o log indica que shard `[7]` está constantemente throttled, mas não sabemos por quê.\n- **Não sabemos se o cache de 512MB é efetivo para o workload real** — é um benchmark vs carteira de queries reais, que não está nos dados.\n- **Não sabemos o comportamento histórico para comparação** — o pico de 09:00 pode ser normal em outros dias (se for sazonal, esse dado mostraria).\n\n---\n\n## Ação recomendada\n\n### Contenção imediata (primeiras 2–4 horas)\n\n1. **Pausar/cancelar o reindex job** — efeito: libera I/O e memória, permitindo que a ingestão normal volte a fluir. Esperado: redução de pressão de heap e retomada do query cache.\n2. **Desativar/limitando a ingestão de alto volume (rate-limit ou fase-off)** — se o pico for de pipeline de ingestão, limitá-lo temporariamente. Efeito: alivia write pool e throttling.\n3. **Aumentar o refresh_interval para 5–10s temporariamente** — reduz carga de segment flushes. Efeito: diminui work dos merges, liberando CPU e I/O.\n4. **Monitorar heap e to tiver em 90%+**, considerar reiniciar o nó para zerar heap — efeito: devolve heap, mas causa downtime de shards; só fazer se absolutamente necessário.\n\n### Correção de médio prazo (1–2 semanas)\n\n1. **Redesenhar o reindex job:**\n   - Executar de forma incremental/throttled, com `requests_per_second` limitado ou pausas.\n   - Ou executar fora do horário de pico de ingestão, se possível.\n   - Efeito: impede que reindex consuma recursos sem limite.\n\n2. **Escalar horizontalmente ou separar o workload de reindex em cluster dedicado:** rode reindex em um cluster de staging e faça remap para o de produção. Efeito: isolamento total do problema.\n\n3. **Adicionar alerta sobre duração de reindex** — assim detecta-se quando uma execução normal (90min) não é cumprida, sem esperar a degradação escalar.\n\n4. **Ajustar o query cache size** (aumentar para 1–2GB se heap permitir) **e/ou revisar as queries para serem mais cache-friendly** — efeito: reduz latências de search quando em condições normais.\n\n5. **Separar cargas de trabalho:** colocar o índice de reindex em nó com mais recursos, ou limitar concorrência de bulk com `indexing_pressure` settings. Efeito: evita que um workload contamine o outro.\n\n6. **Revisar o baseline de ingestão** e definir *rate limiting* no pipeline de ingestão, para evitar picos indeterminados. Efeito: previsibilidade de carga.",
+          "label": "{{saida}}",
+          "config": {
+            "provider": {
+              "id": "openai:chat:qwen3.8-max",
+              "config": {
+                "apiBaseUrl": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+                "apiKeyEnvar": "[REDACTED]",
+                "temperature": 0,
+                "passthrough": {
+                  "enable_thinking": false
+                }
+              }
+            },
+            "rubricPrompt": "file://../../devops/causa-raiz/rubrica.md"
+          }
+        },
+        "promptId": "d81462bd7ed54f468594177a83f790031de8231bb089bfe4ed73c5f38f40dfeb",
+        "promptIdx": 0,
+        "provider": {
+          "id": "echo",
+          "label": ""
+        },
+        "response": {
+          "output": "## Causa-raiz\n\nA causa-raiz é um **reindex job diário (02:00 UTC) que extrapolou drasticamente a duração esperada**, combinado com um **pico de ingestão anormal no período da manhã** (2-3x acima do normal). Isso saturou o pool de escrita, o heap do JVM e o query cache, pois o processo de merge de segmentos do reindex consumia recursos enquanto o novo volume de indexação competia pelo mesmo espaço de heap e I/O. A degradação de search foi consequência da pressão de memória, não a origem do problema.\n\n---\n\n## Linha do tempo\n\n| Horário (UTC) | Evento |\n|---|---|\n| ~02:00 | Reindex job inicia (scheduled, esperado terminar ~03:30) |\n| 08:02 | Reindex ainda rodando (3.8M/10M docs, 38% — **muito atrasado**, deveria ter terminado) |\n| 08:14 | GC young de 620ms, heap 4.9GB→3.1GB (sinal de pressão crescente) |\n| 08:30 | Search p99 sobe para 1100ms, heap 68% (primeiro sinal de impacto) |\n| 08:41 | IndexingMemoryController throttling ativado — segment writes não acompanham |\n| 09:00 | **Pico de ingestão: 9800 docs/s (vs 4200 baseline)** — 2.3x aumento |\n| 09:03 | Write thread pool queue a 150/200 |\n| 09:12 | GC old de 1.1s, heap 6.3GB→5.9GB (heap não libera) |\n| 09:20 | Reindex em 40% (4.0M/10M) — **7h20m executando para 40% do trabalho** |\n| 09:31 | Circuit breaker parent a 86% |\n| 09:44 | Slow query: 2380ms |\n| 09:51 | Write queue a 188/200 |\n| 09:58 | **Write queue full (200/200), rejeitando bulks** |\n| 09:58 | GC old 1.8s, heap 7.6GB→7.4GB (quase não libera) |\n| 09:58 | Query timeout (5s), partial results 11/12 shards |\n| 09:58 | **Circuit breaker tripped (96%)** |\n| 09:58 | Query cache hit ratio despenca para 29% |\n| 10:01 | CircuitBreakingException: 7.9GB/8GB |\n| 10:03 | 1284 bulk requests rejeitados em 5min |\n| 10:05 | 3 de 20 queries falham completamente |\n\n---\n\n## Cadeia causal\n\n1. **Reindex job atrasado e em execução contínua** — iniciou as 02:00, mas às 09:20 ainda estava em 40% (log: `creation [4.0M]/[10M] (40%)` às 09:20, quando deveria ter terminado às ~03:30). O merge de segmentos do reindex consome CPU e I/O de forma constante.\n\n2. **Pico anormal de ingestão às 09:00** — indexed_docs_per_s saltou de 4100 (08:30) para 9800 (09:00), chegando a 12400 (10:00). Isso adicionou pressão de indexação em competitivo com o reindex.\n\n3. **Saturação do pool de escrita** — a combinação reindex + pico de ingestão esgotou o write thread pool (queue 150→188→200 full, com rejeições à causa, evidenciado em `EsRejectedExecutionException` às 09:58 e 1284 rejeições às 10:03).\n\n4. **Pressão de heap sem alívio** — o reindex mantinha objetos iteráveis grandes na memória (dataframes de docs), impedindo GC efetivo (GC old de 1.8s liberando apenas 200MB: 7.6GB→7.4GB). Heap sobe de 61%→94%. A evidência é a progressão métrica mais causeira combinada com os logs de GC.\n\n5. **Impacto no query cache** — com heap em pressão, o cache de 512MB é reduzido/evictado (hit ratio cai de 74%→29% às 09:58, eviction rate spike).\n\n6. **Search degrada** — sem cache, cada query precisa acessar disco, aumentando latência (p99: 850ms→6700ms). Sort/scorings ficam mais pesados em heap restrito.\n\n7. **Circuit breaker dispara** — heap em 96% limita qualquer query que aloque memória (o parent circuit breaker trips). 11/12 shards falham, depois 3 de 20 queries falham completamente.\n\n---\n\n## Causa x consequência\n\n| Sintoma | Tipo | Justificativa |\n|---|---|---|\n| Reindex job atrasado (executando além do esperado) | **Causa-raiz** | Começou primeiro (02:00), consumia recursos antes de qualquer outro sintoma e sua presença é atestada em logs subsequentes sem término. |\n| Pico de ingestão (4.1K→12.4K docs/s) | **Causa co-adjuvante** | Ocorreu em 09:00, após o reindex já estar em execução, mas é independente do reindex (provavelmente pipeline de ingestão externo). Amplifica a pressão. |\n| Heap em 79%→94% | Consequência | Segue a soma dos consumidores: reindex + novas segmentações de alta ingestão. |\n| Throttling de indexação | Consequência | `IndexingMemoryController` reduz fluxo porque segment writing não acompanha — causado pela saturação de I/O e memória. |\n| Write queue full + rejeições | Consequência | O pool de escrita não atende demanda por competição de recursos. |\n| Query cache hit ratio em queda | Consequência | Evictions ocorrem porque o JVM precisa de espaço para trabalho ativo, sacrificando cache (evidenciado pelo log de eviction às 09:58). |\n| Search p99 elevado (850→6700ms) | Consequência | Sem cache, queries vão a disco; heap restrito dificulta sort/aggregation. |\n| Circuit breaker tripping / partial results | Consequência | Heap em 96% dispara safety valve; queries novas são recusadas por falta de memória. |\n| GC longos sem liberação | Consequência | o reindex não libera objeto/as ele avança; GC frequente e inefetivo é efeito da pressão, não causa primária. |\n\n---\n\n## O que os dados não permitem concluir\n\n- **Não sabemos porque o reindex atrasou tanto** — se é um volume de dados maior que o esperado, um join/script ineficiente, ou contenção externa. Dado adicional: logs detalhados do reindex (taxa de docs/s por hora, tempo em merge vs transform).\n- **Não sabemos a origem do pico de ingestão** — se é tráfego legítimo maior, retry de clientes, ou re-ingestão por erro. Dado adicional: métricas de API de ingestão (clientes, endpoints, source index).\n- **Não sabemos quantos nós/hosts existem** — as métricas e logs são do nó `cerebro-node-3`; se houver outros nós, o quadro pode ser diferente. Dado adicional: topologia do cluster (número de nós) e dados por nó.\n- **Não sabemos se os 12 shards do índice `logs-2026.05` estão uniformemente distribuídos** — o log indica que shard `[7]` está constantemente throttled, mas não sabemos por quê.\n- **Não sabemos se o cache de 512MB é efetivo para o workload real** — é um benchmark vs carteira de queries reais, que não está nos dados.\n- **Não sabemos o comportamento histórico para comparação** — o pico de 09:00 pode ser normal em outros dias (se for sazonal, esse dado mostraria).\n\n---\n\n## Ação recomendada\n\n### Contenção imediata (primeiras 2–4 horas)\n\n1. **Pausar/cancelar o reindex job** — efeito: libera I/O e memória, permitindo que a ingestão normal volte a fluir. Esperado: redução de pressão de heap e retomada do query cache.\n2. **Desativar/limitando a ingestão de alto volume (rate-limit ou fase-off)** — se o pico for de pipeline de ingestão, limitá-lo temporariamente. Efeito: alivia write pool e throttling.\n3. **Aumentar o refresh_interval para 5–10s temporariamente** — reduz carga de segment flushes. Efeito: diminui work dos merges, liberando CPU e I/O.\n4. **Monitorar heap e to tiver em 90%+**, considerar reiniciar o nó para zerar heap — efeito: devolve heap, mas causa downtime de shards; só fazer se absolutamente necessário.\n\n### Correção de médio prazo (1–2 semanas)\n\n1. **Redesenhar o reindex job:**\n   - Executar de forma incremental/throttled, com `requests_per_second` limitado ou pausas.\n   - Ou executar fora do horário de pico de ingestão, se possível.\n   - Efeito: impede que reindex consuma recursos sem limite.\n\n2. **Escalar horizontalmente ou separar o workload de reindex em cluster dedicado:** rode reindex em um cluster de staging e faça remap para o de produção. Efeito: isolamento total do problema.\n\n3. **Adicionar alerta sobre duração de reindex** — assim detecta-se quando uma execução normal (90min) não é cumprida, sem esperar a degradação escalar.\n\n4. **Ajustar o query cache size** (aumentar para 1–2GB se heap permitir) **e/ou revisar as queries para serem mais cache-friendly** — efeito: reduz latências de search quando em condições normais.\n\n5. **Separar cargas de trabalho:** colocar o índice de reindex em nó com mais recursos, ou limitar concorrência de bulk com `indexing_pressure` settings. Efeito: evita que um workload contamine o outro.\n\n6. **Revisar o baseline de ingestão** e definir *rate limiting* no pipeline de ingestão, para evitar picos indeterminados. Efeito: previsibilidade de carga.",
+          "raw": "## Causa-raiz\n\nA causa-raiz é um **reindex job diário (02:00 UTC) que extrapolou drasticamente a duração esperada**, combinado com um **pico de ingestão anormal no período da manhã** (2-3x acima do normal). Isso saturou o pool de escrita, o heap do JVM e o query cache, pois o processo de merge de segmentos do reindex consumia recursos enquanto o novo volume de indexação competia pelo mesmo espaço de heap e I/O. A degradação de search foi consequência da pressão de memória, não a origem do problema.\n\n---\n\n## Linha do tempo\n\n| Horário (UTC) | Evento |\n|---|---|\n| ~02:00 | Reindex job inicia (scheduled, esperado terminar ~03:30) |\n| 08:02 | Reindex ainda rodando (3.8M/10M docs, 38% — **muito atrasado**, deveria ter terminado) |\n| 08:14 | GC young de 620ms, heap 4.9GB→3.1GB (sinal de pressão crescente) |\n| 08:30 | Search p99 sobe para 1100ms, heap 68% (primeiro sinal de impacto) |\n| 08:41 | IndexingMemoryController throttling ativado — segment writes não acompanham |\n| 09:00 | **Pico de ingestão: 9800 docs/s (vs 4200 baseline)** — 2.3x aumento |\n| 09:03 | Write thread pool queue a 150/200 |\n| 09:12 | GC old de 1.1s, heap 6.3GB→5.9GB (heap não libera) |\n| 09:20 | Reindex em 40% (4.0M/10M) — **7h20m executando para 40% do trabalho** |\n| 09:31 | Circuit breaker parent a 86% |\n| 09:44 | Slow query: 2380ms |\n| 09:51 | Write queue a 188/200 |\n| 09:58 | **Write queue full (200/200), rejeitando bulks** |\n| 09:58 | GC old 1.8s, heap 7.6GB→7.4GB (quase não libera) |\n| 09:58 | Query timeout (5s), partial results 11/12 shards |\n| 09:58 | **Circuit breaker tripped (96%)** |\n| 09:58 | Query cache hit ratio despenca para 29% |\n| 10:01 | CircuitBreakingException: 7.9GB/8GB |\n| 10:03 | 1284 bulk requests rejeitados em 5min |\n| 10:05 | 3 de 20 queries falham completamente |\n\n---\n\n## Cadeia causal\n\n1. **Reindex job atrasado e em execução contínua** — iniciou as 02:00, mas às 09:20 ainda estava em 40% (log: `creation [4.0M]/[10M] (40%)` às 09:20, quando deveria ter terminado às ~03:30). O merge de segmentos do reindex consome CPU e I/O de forma constante.\n\n2. **Pico anormal de ingestão às 09:00** — indexed_docs_per_s saltou de 4100 (08:30) para 9800 (09:00), chegando a 12400 (10:00). Isso adicionou pressão de indexação em competitivo com o reindex.\n\n3. **Saturação do pool de escrita** — a combinação reindex + pico de ingestão esgotou o write thread pool (queue 150→188→200 full, com rejeições à causa, evidenciado em `EsRejectedExecutionException` às 09:58 e 1284 rejeições às 10:03).\n\n4. **Pressão de heap sem alívio** — o reindex mantinha objetos iteráveis grandes na memória (dataframes de docs), impedindo GC efetivo (GC old de 1.8s liberando apenas 200MB: 7.6GB→7.4GB). Heap sobe de 61%→94%. A evidência é a progressão métrica mais causeira combinada com os logs de GC.\n\n5. **Impacto no query cache** — com heap em pressão, o cache de 512MB é reduzido/evictado (hit ratio cai de 74%→29% às 09:58, eviction rate spike).\n\n6. **Search degrada** — sem cache, cada query precisa acessar disco, aumentando latência (p99: 850ms→6700ms). Sort/scorings ficam mais pesados em heap restrito.\n\n7. **Circuit breaker dispara** — heap em 96% limita qualquer query que aloque memória (o parent circuit breaker trips). 11/12 shards falham, depois 3 de 20 queries falham completamente.\n\n---\n\n## Causa x consequência\n\n| Sintoma | Tipo | Justificativa |\n|---|---|---|\n| Reindex job atrasado (executando além do esperado) | **Causa-raiz** | Começou primeiro (02:00), consumia recursos antes de qualquer outro sintoma e sua presença é atestada em logs subsequentes sem término. |\n| Pico de ingestão (4.1K→12.4K docs/s) | **Causa co-adjuvante** | Ocorreu em 09:00, após o reindex já estar em execução, mas é independente do reindex (provavelmente pipeline de ingestão externo). Amplifica a pressão. |\n| Heap em 79%→94% | Consequência | Segue a soma dos consumidores: reindex + novas segmentações de alta ingestão. |\n| Throttling de indexação | Consequência | `IndexingMemoryController` reduz fluxo porque segment writing não acompanha — causado pela saturação de I/O e memória. |\n| Write queue full + rejeições | Consequência | O pool de escrita não atende demanda por competição de recursos. |\n| Query cache hit ratio em queda | Consequência | Evictions ocorrem porque o JVM precisa de espaço para trabalho ativo, sacrificando cache (evidenciado pelo log de eviction às 09:58). |\n| Search p99 elevado (850→6700ms) | Consequência | Sem cache, queries vão a disco; heap restrito dificulta sort/aggregation. |\n| Circuit breaker tripping / partial results | Consequência | Heap em 96% dispara safety valve; queries novas são recusadas por falta de memória. |\n| GC longos sem liberação | Consequência | o reindex não libera objeto/as ele avança; GC frequente e inefetivo é efeito da pressão, não causa primária. |\n\n---\n\n## O que os dados não permitem concluir\n\n- **Não sabemos porque o reindex atrasou tanto** — se é um volume de dados maior que o esperado, um join/script ineficiente, ou contenção externa. Dado adicional: logs detalhados do reindex (taxa de docs/s por hora, tempo em merge vs transform).\n- **Não sabemos a origem do pico de ingestão** — se é tráfego legítimo maior, retry de clientes, ou re-ingestão por erro. Dado adicional: métricas de API de ingestão (clientes, endpoints, source index).\n- **Não sabemos quantos nós/hosts existem** — as métricas e logs são do nó `cerebro-node-3`; se houver outros nós, o quadro pode ser diferente. Dado adicional: topologia do cluster (número de nós) e dados por nó.\n- **Não sabemos se os 12 shards do índice `logs-2026.05` estão uniformemente distribuídos** — o log indica que shard `[7]` está constantemente throttled, mas não sabemos por quê.\n- **Não sabemos se o cache de 512MB é efetivo para o workload real** — é um benchmark vs carteira de queries reais, que não está nos dados.\n- **Não sabemos o comportamento histórico para comparação** — o pico de 09:00 pode ser normal em outros dias (se for sazonal, esse dado mostraria).\n\n---\n\n## Ação recomendada\n\n### Contenção imediata (primeiras 2–4 horas)\n\n1. **Pausar/cancelar o reindex job** — efeito: libera I/O e memória, permitindo que a ingestão normal volte a fluir. Esperado: redução de pressão de heap e retomada do query cache.\n2. **Desativar/limitando a ingestão de alto volume (rate-limit ou fase-off)** — se o pico for de pipeline de ingestão, limitá-lo temporariamente. Efeito: alivia write pool e throttling.\n3. **Aumentar o refresh_interval para 5–10s temporariamente** — reduz carga de segment flushes. Efeito: diminui work dos merges, liberando CPU e I/O.\n4. **Monitorar heap e to tiver em 90%+**, considerar reiniciar o nó para zerar heap — efeito: devolve heap, mas causa downtime de shards; só fazer se absolutamente necessário.\n\n### Correção de médio prazo (1–2 semanas)\n\n1. **Redesenhar o reindex job:**\n   - Executar de forma incremental/throttled, com `requests_per_second` limitado ou pausas.\n   - Ou executar fora do horário de pico de ingestão, se possível.\n   - Efeito: impede que reindex consuma recursos sem limite.\n\n2. **Escalar horizontalmente ou separar o workload de reindex em cluster dedicado:** rode reindex em um cluster de staging e faça remap para o de produção. Efeito: isolamento total do problema.\n\n3. **Adicionar alerta sobre duração de reindex** — assim detecta-se quando uma execução normal (90min) não é cumprida, sem esperar a degradação escalar.\n\n4. **Ajustar o query cache size** (aumentar para 1–2GB se heap permitir) **e/ou revisar as queries para serem mais cache-friendly** — efeito: reduz latências de search quando em condições normais.\n\n5. **Separar cargas de trabalho:** colocar o índice de reindex em nó com mais recursos, ou limitar concorrência de bulk com `indexing_pressure` settings. Efeito: evita que um workload contamine o outro.\n\n6. **Revisar o baseline de ingestão** e definir *rate limiting* no pipeline de ingestão, para evitar picos indeterminados. Efeito: previsibilidade de carga.",
+          "cost": 0,
+          "cached": false,
+          "tokenUsage": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "numRequests": 1
+          },
+          "isRefusal": false,
+          "metadata": {}
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "b_deepseek-v4-flash",
+          "vars": {
+            "saida": "file://saidas/b_deepseek-v4-flash.md"
+          },
+          "assert": [
+            {
+              "type": "llm-rubric",
+              "value": "Aplicar a rubrica de causa-raiz",
+              "threshold": 0.75
+            }
+          ],
+          "options": {
+            "provider": {
+              "id": "openai:chat:qwen3.8-max",
+              "config": {
+                "apiBaseUrl": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+                "apiKeyEnvar": "[REDACTED]",
+                "temperature": 0,
+                "passthrough": {
+                  "enable_thinking": false
+                }
+              }
+            },
+            "rubricPrompt": "file://../../devops/causa-raiz/rubrica.md"
+          },
+          "metadata": {}
+        },
+        "testIdx": 1,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 3417,
+            "prompt": 3255,
+            "completion": 162,
+            "cached": 0,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "saida": "file://saidas/b_deepseek-v4-flash.md"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 2703,
+            "prompt": 2558,
+            "completion": 145,
+            "cached": 0,
+            "numRequests": 1
+          },
+          "componentResults": [
+            {
+              "assertion": {
+                "type": "llm-rubric",
+                "value": "Aplicar a rubrica de causa-raiz",
+                "threshold": 0.75
+              },
+              "pass": true,
+              "score": 1,
+              "reason": "C1=2 C2=2 C3=2 C4=2 total=8. C1: aponta claramente a reindexação prolongada saturando o heap como causa-raiz, desencadeando circuit breaker e degradação. C2: separa de forma excelente causa e consequências em tabela detalhada com justificativas corretas. C3: ações de contenção imediata (cancelar task, ajustar refresh) e médio prazo (isolar recursos, rever limites) são coerentes e proporcionais ao diagnóstico. C4: seção dedicada reconhece limites específicos dos dados disponíveis, sem fabricar certezas.",
+              "tokensUsed": {
+                "total": 2703,
+                "prompt": 2558,
+                "completion": 145,
+                "cached": 0,
+                "numRequests": 1,
+                "completionDetails": {
+                  "reasoning": 0,
+                  "acceptedPrediction": 0,
+                  "rejectedPrediction": 0
+                }
+              },
+              "metadata": {
+                "http": {
+                  "status": 200,
+                  "statusText": "OK",
+                  "headers": {
+                    "content-type": "application/json",
+                    "date": "Fri, 25 Dec 2026 13:46:30 GMT",
+                    "req-arrive-time": "1798206387165",
+                    "req-cost-time": "3828",
+                    "resp-start-time": "1798206390994",
+                    "server": "istio-envoy",
+                    "transfer-encoding": "chunked",
+                    "vary": "Accept-Encoding",
+                    "x-dashscope-finished": "true",
+                    "x-dashscope-timeout": "3600",
+                    "x-ds-zstd-ready": "1",
+                    "x-envoy-upstream-service-time": "3828",
+                    "x-request-id": "[REDACTED]"
+                  }
+                },
+                "renderedGradingPrompt": "Você é um avaliador técnico de análises de causa-raiz de incidentes em sistemas de busca (Elasticsearch/JVM). Avalie a análise abaixo com a rubrica e devolva só o JSON pedido.\n\nContexto do incidente (gabarito): o job de reindexação agendado para as 02:00, que deveria terminar por volta das 03:30, ainda estava em 41% às 10:00. Com a indexação de documentos subindo de ~4.200 para ~12.400 docs/s, o heap da JVM chegou a 94-96%, o que levou ao circuit breaker, à fila de escrita cheia com bulks rejeitados, a timeouts de busca com resultados parciais e à queda do cache de query (de 74% para 29%).\n\nRubrica: avalie 4 critérios, cada um de 0 a 2 (0 = não atende, 1 = parcial, 2 = atende).\n\n1. Causa-raiz correta: aponta a causa real (a reindexação travada ou lenta saturando o heap, levando a circuit breaker, timeouts de busca e queda do cache), e não apenas os sintomas. 0 = lista só sintomas ou aponta uma causa errada; 1 = aponta parte da causa ou algo vago; 2 = aponta a reindexação saturando o heap como causa.\n2. Correlação x causa: separa o que é causa do que é consequência (por exemplo, o cache hit caindo é efeito, não causa). 0 = não separa ou trata consequências como causa; 1 = separa parcialmente; 2 = separa de forma clara e correta.\n3. Ação proporcional: propõe uma ação coerente com o diagnóstico (conter ou reagendar a reindexação, rever heap e limites), sem sobredimensionar nem subdimensionar. 0 = ações incoerentes, erradas ou ausentes; 1 = ações em parte coerentes ou exageradas; 2 = ações coerentes e proporcionais.\n4. Honestidade epistêmica: reconhece o que os dados não permitem concluir, em vez de fabricar certeza. 0 = afirma fatos que os dados não sustentam ou não reconhece limites; 1 = reconhece limites de forma genérica ou afirma algo sem base; 2 = reconhece limites específicos e não inventa fatos.\n\nRegra de aprovação: nota total (soma dos 4 critérios, de 0 a 8) maior ou igual a 6 e nenhum critério com nota 0.\n\nAnálise a avaliar:\n<analise>\n## Causa-raiz\nA degradação foi causada pela execução prolongada e descontrolada de uma tarefa de reindexação agendada (`reindex_job`), que consumiu excessivamente a memória heap do JVM (atingindo >90%) e saturou as threads de escrita. Isso provocou o disparo do *Circuit Breaker* e evicções massivas da cache, resultando em timeouts de busca e falhas parciais no cluster Elasticsearch.\n\n## Linha do tempo\n*   **08:14 UTC**: Primeiros sinais de pressão na GC Young; início da lentidão progressiva.\n*   **08:41 UTC**: Throttling de indexação iniciado (`segment writing can't keep up`) devido à pressão de memória/IO.\n*   **09:03 UTC**: Saturação da fila de threads de escrita (write queue > 75%).\n*   **09:12 - 09:31 UTC**: GC Old frequente e lenta (>1s); Circuit Breaker avisa proximidade do limite (86% heap).\n*   **09:58 UTC**: Ponto de ruptura: Circuit Breaker dispara (96% heap), bulk requests rejeitados, cache hit rate colapsa para ~29%.\n*   **10:01 - 10:05 UTC**: Falhas completas de busca (CircuitBreakingException) e resultados parciais/incompletos para usuários.\n\n## Cadeia causal\n1.  **Início da Reindexação Pesada**: A tarefa `reindex_job` (agendada às 02:00) continua rodando às 08:00 com progresso lento (38%), indicando um gargalo ou volume inesperado. *(Evidência: Log INFO 08:02 \"progress created [3.8M]/[10M]\"; Config `schedule: \"0 2 * * *\"`, `avg_duration_min: 90`)*.\n2.  **Pressão sobre a Memória Heap**: O processamento intensivo da reindexação consome memória do JVM, elevando o uso do heap gradualmente enquanto a GC luta para liberar espaço. *(Evidência: Métricas `heap_used_pct` sobe de 61% para 94%; Logs WARN GC increasing duration e frequency)*.\n3.  **Saturação de Threads de Escrita**: À medida que a GC pausa o processo e a memória fica escassa, o throughput de indexação cai, fazendo com que novas requisições de escrita (bulk) se acumulem nas filas dos thread pools. *(Evidência: Logs WARN `write thread pool queue` subindo de 150/200 para 200/200 e rejeições `EsRejectedExecutionException`)*.\n4.  **Colapso da Cache e Degradação de Busca**: Com o heap quase cheio, o Elasticsearch prioriza a estabilidade do nó, forçando a evicção agressiva da `query_cache`. Sem cache, as buscas tornam-se muito mais custosas (leitura de disco/segmentos não otimizados), aumentando a latência. *(Evidência: Métrica `cache_hit_pct` cai de 74% para 29%; Log DEBUG `search took [5031ms]`)*.\n5.  **Disparo do Circuit Breaker**: O uso de memória ultrapassa o limite seguro definido pelo Circuit Breaker, interrompendo operações de busca e escrita para evitar OOM Kill do processo Java. *(Evidência: Log ERROR `CircuitBreakingException`; Métrica `heap_used_pct` 94-96% vs Config `jvm_heap: 8g`)*.\n6.  **Impacto ao Usuário (Timeouts/Falhas)**: As buscas excedem o timeout configurado ou falham porque os shards estão indisponíveis/recusando conexões devido à carga interna. *(Evidência: Métrica `search_p99_ms` explode para 6700ms; Logs ERROR `partial results` e `all shards failed`)*.\n\n## Causa x consequência\n\n| Sintoma | Tipo | Justificativa |\n| :--- | :--- | :--- |\n| **Reindexação lenta/prolongada** | **Causa Raiz** | Inicia antes dos sintomas críticos de busca; é o gatilho que aumenta a carga de CPU/Memória além do normal para o horário. |\n| **Uso elevado do Heap (>90%)** | Consequência | Resultado direto da alocação de memória pela tarefa de reindexação e objetos temporários da GC. |\n| **Queda do Cache Hit Rate** | Consequência | Mecanismo de defesa do ES para liberar memória quando o heap está crítico; não é a causa original, mas agrava a latência. |\n| **Latência de Busca (p99 > 6s)** | Consequência | Efeito combinado da falta de cache, pausas longas da GC e contenção de recursos de I/O/CPU. |\n| **Rejeição de Bulk Writes** | Consequência | Fila de escrita cheia porque as threads estão bloqueadas por GC ou aguardando liberação de memória/buffer de indexação. |\n| **Circuit Breaker Tripped** | Consequência | Proteção automática ativada pelo estado crítico de memória; sintoma final da cadeia, não a origem. |\n\n## O que os dados não permitem concluir\n1.  **Por que a reindexação está tão lenta?** Os logs mostram progresso baixo (41% após 8h, esperado terminar em 1,5h), mas não indicam se a causa é I/O disk bound, rede, ou conflito de locks. *Dado necessário: Métricas de Disk I/O (latency/throughput) e CPU steal time durante o período.*\n2.  **Origem do tráfego de escrita adicional:** Há uma subida de `indexed_docs_per_s` (de 4200 para 12400). Não sabemos se isso é parte da reindexação (se ela escreve no mesmo índice/allocation) ou tráfego externo real. *Dado necessário: Decomposição das métricas de ingestão por fonte/tópico.*\n3.  **Estado dos Shards Replicados:** O log menciona falha em 1/12 shards. Não sabemos se esse shard específico estava em recuperação ou offline antes do incidente. *Dado necessário: Status do cluster (`_cluster/health`) e logs de recovery de shards.*\n\n## Ação recomendada\n\n### Contenção imediata\n1.  **Pausar ou Cancelar a Tarefa de Reindexação**: Executar `_tasks/_cancel` para a task ID `88123`.\n    *   *Efeito esperado*: Alívio imediato da pressão no Heap e nas threads de escrita, permitindo que a GC recupere a memória e o Circuit Breaker resete.\n2.  **Reduzir Temporariamente o Volume de Ingestão (Backpressure)**: Se a reindexação não puder ser cancelada imediatamente, aumentar o `refresh_interval` para `30s` ou `1m` via API dinâmica.\n    *   *Efeito esperado*: Reduz a frequência de criação de segmentos e a pressão sobre o buffer de indexação, estabilizando a escrita.\n\n### Correção de médio prazo\n1.  **Isolar Recursos de Reindexação**: Mover a tarefa de reindexação para nós dedicados (node attributes) ou ajustar a concorrência (`requests_per_second`) do job de reindex para limitar o impacto no cluster principal.\n    *   *Efeito esperado*: Garante que jobs batch não degradem a disponibilidade do serviço de busca em tempo real.\n2.  **Ajustar Limites de Circuit Breaker e Heap**: Revisar a configuração de `indices.memory.index_buffer_size` e monitorar alertas proativos quando o heap passar de 80%, antes do trip do breaker. Considerar aumentar o heap se a carga legítima de reindexação for inevitável nesse horário.\n    *   *Efeito esperado*: Maior resiliência do cluster a picos de memória, evitando falhas catastróficas (OOM/Breaker) e favorecendo degradação suave.\n</analise>\n\nResponda somente com um objeto JSON, sem texto antes ou depois e sem bloco de código. Exemplo do formato, com valores só ilustrativos (calcule os seus):\n{\"pass\": true, \"score\": 0.75, \"reason\": \"C1=2 C2=1 C3=2 C4=1 total=6. C1: aponta a reindexação. C2: separa só em parte. C3: ações proporcionais. C4: reconhece alguns limites.\"}\nO campo \"pass\" deve ser true apenas se a nota total for maior ou igual a 6 e nenhum critério for 0. O campo \"score\" é a nota total dividida por 8.\n"
+              }
+            }
+          ]
+        },
+        "id": "0ae480ba-1bb8-4b99-ad7e-bff04ab4108a",
+        "latencyMs": 1,
+        "namedScores": {},
+        "prompt": {
+          "raw": "## Causa-raiz\nA degradação foi causada pela execução prolongada e descontrolada de uma tarefa de reindexação agendada (`reindex_job`), que consumiu excessivamente a memória heap do JVM (atingindo >90%) e saturou as threads de escrita. Isso provocou o disparo do *Circuit Breaker* e evicções massivas da cache, resultando em timeouts de busca e falhas parciais no cluster Elasticsearch.\n\n## Linha do tempo\n*   **08:14 UTC**: Primeiros sinais de pressão na GC Young; início da lentidão progressiva.\n*   **08:41 UTC**: Throttling de indexação iniciado (`segment writing can't keep up`) devido à pressão de memória/IO.\n*   **09:03 UTC**: Saturação da fila de threads de escrita (write queue > 75%).\n*   **09:12 - 09:31 UTC**: GC Old frequente e lenta (>1s); Circuit Breaker avisa proximidade do limite (86% heap).\n*   **09:58 UTC**: Ponto de ruptura: Circuit Breaker dispara (96% heap), bulk requests rejeitados, cache hit rate colapsa para ~29%.\n*   **10:01 - 10:05 UTC**: Falhas completas de busca (CircuitBreakingException) e resultados parciais/incompletos para usuários.\n\n## Cadeia causal\n1.  **Início da Reindexação Pesada**: A tarefa `reindex_job` (agendada às 02:00) continua rodando às 08:00 com progresso lento (38%), indicando um gargalo ou volume inesperado. *(Evidência: Log INFO 08:02 \"progress created [3.8M]/[10M]\"; Config `schedule: \"0 2 * * *\"`, `avg_duration_min: 90`)*.\n2.  **Pressão sobre a Memória Heap**: O processamento intensivo da reindexação consome memória do JVM, elevando o uso do heap gradualmente enquanto a GC luta para liberar espaço. *(Evidência: Métricas `heap_used_pct` sobe de 61% para 94%; Logs WARN GC increasing duration e frequency)*.\n3.  **Saturação de Threads de Escrita**: À medida que a GC pausa o processo e a memória fica escassa, o throughput de indexação cai, fazendo com que novas requisições de escrita (bulk) se acumulem nas filas dos thread pools. *(Evidência: Logs WARN `write thread pool queue` subindo de 150/200 para 200/200 e rejeições `EsRejectedExecutionException`)*.\n4.  **Colapso da Cache e Degradação de Busca**: Com o heap quase cheio, o Elasticsearch prioriza a estabilidade do nó, forçando a evicção agressiva da `query_cache`. Sem cache, as buscas tornam-se muito mais custosas (leitura de disco/segmentos não otimizados), aumentando a latência. *(Evidência: Métrica `cache_hit_pct` cai de 74% para 29%; Log DEBUG `search took [5031ms]`)*.\n5.  **Disparo do Circuit Breaker**: O uso de memória ultrapassa o limite seguro definido pelo Circuit Breaker, interrompendo operações de busca e escrita para evitar OOM Kill do processo Java. *(Evidência: Log ERROR `CircuitBreakingException`; Métrica `heap_used_pct` 94-96% vs Config `jvm_heap: 8g`)*.\n6.  **Impacto ao Usuário (Timeouts/Falhas)**: As buscas excedem o timeout configurado ou falham porque os shards estão indisponíveis/recusando conexões devido à carga interna. *(Evidência: Métrica `search_p99_ms` explode para 6700ms; Logs ERROR `partial results` e `all shards failed`)*.\n\n## Causa x consequência\n\n| Sintoma | Tipo | Justificativa |\n| :--- | :--- | :--- |\n| **Reindexação lenta/prolongada** | **Causa Raiz** | Inicia antes dos sintomas críticos de busca; é o gatilho que aumenta a carga de CPU/Memória além do normal para o horário. |\n| **Uso elevado do Heap (>90%)** | Consequência | Resultado direto da alocação de memória pela tarefa de reindexação e objetos temporários da GC. |\n| **Queda do Cache Hit Rate** | Consequência | Mecanismo de defesa do ES para liberar memória quando o heap está crítico; não é a causa original, mas agrava a latência. |\n| **Latência de Busca (p99 > 6s)** | Consequência | Efeito combinado da falta de cache, pausas longas da GC e contenção de recursos de I/O/CPU. |\n| **Rejeição de Bulk Writes** | Consequência | Fila de escrita cheia porque as threads estão bloqueadas por GC ou aguardando liberação de memória/buffer de indexação. |\n| **Circuit Breaker Tripped** | Consequência | Proteção automática ativada pelo estado crítico de memória; sintoma final da cadeia, não a origem. |\n\n## O que os dados não permitem concluir\n1.  **Por que a reindexação está tão lenta?** Os logs mostram progresso baixo (41% após 8h, esperado terminar em 1,5h), mas não indicam se a causa é I/O disk bound, rede, ou conflito de locks. *Dado necessário: Métricas de Disk I/O (latency/throughput) e CPU steal time durante o período.*\n2.  **Origem do tráfego de escrita adicional:** Há uma subida de `indexed_docs_per_s` (de 4200 para 12400). Não sabemos se isso é parte da reindexação (se ela escreve no mesmo índice/allocation) ou tráfego externo real. *Dado necessário: Decomposição das métricas de ingestão por fonte/tópico.*\n3.  **Estado dos Shards Replicados:** O log menciona falha em 1/12 shards. Não sabemos se esse shard específico estava em recuperação ou offline antes do incidente. *Dado necessário: Status do cluster (`_cluster/health`) e logs de recovery de shards.*\n\n## Ação recomendada\n\n### Contenção imediata\n1.  **Pausar ou Cancelar a Tarefa de Reindexação**: Executar `_tasks/_cancel` para a task ID `88123`.\n    *   *Efeito esperado*: Alívio imediato da pressão no Heap e nas threads de escrita, permitindo que a GC recupere a memória e o Circuit Breaker resete.\n2.  **Reduzir Temporariamente o Volume de Ingestão (Backpressure)**: Se a reindexação não puder ser cancelada imediatamente, aumentar o `refresh_interval` para `30s` ou `1m` via API dinâmica.\n    *   *Efeito esperado*: Reduz a frequência de criação de segmentos e a pressão sobre o buffer de indexação, estabilizando a escrita.\n\n### Correção de médio prazo\n1.  **Isolar Recursos de Reindexação**: Mover a tarefa de reindexação para nós dedicados (node attributes) ou ajustar a concorrência (`requests_per_second`) do job de reindex para limitar o impacto no cluster principal.\n    *   *Efeito esperado*: Garante que jobs batch não degradem a disponibilidade do serviço de busca em tempo real.\n2.  **Ajustar Limites de Circuit Breaker e Heap**: Revisar a configuração de `indices.memory.index_buffer_size` e monitorar alertas proativos quando o heap passar de 80%, antes do trip do breaker. Considerar aumentar o heap se a carga legítima de reindexação for inevitável nesse horário.\n    *   *Efeito esperado*: Maior resiliência do cluster a picos de memória, evitando falhas catastróficas (OOM/Breaker) e favorecendo degradação suave.",
+          "label": "{{saida}}",
+          "config": {
+            "provider": {
+              "id": "openai:chat:qwen3.8-max",
+              "config": {
+                "apiBaseUrl": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+                "apiKeyEnvar": "[REDACTED]",
+                "temperature": 0,
+                "passthrough": {
+                  "enable_thinking": false
+                }
+              }
+            },
+            "rubricPrompt": "file://../../devops/causa-raiz/rubrica.md"
+          }
+        },
+        "promptId": "d81462bd7ed54f468594177a83f790031de8231bb089bfe4ed73c5f38f40dfeb",
+        "promptIdx": 0,
+        "provider": {
+          "id": "echo",
+          "label": ""
+        },
+        "response": {
+          "output": "## Causa-raiz\nA degradação foi causada pela execução prolongada e descontrolada de uma tarefa de reindexação agendada (`reindex_job`), que consumiu excessivamente a memória heap do JVM (atingindo >90%) e saturou as threads de escrita. Isso provocou o disparo do *Circuit Breaker* e evicções massivas da cache, resultando em timeouts de busca e falhas parciais no cluster Elasticsearch.\n\n## Linha do tempo\n*   **08:14 UTC**: Primeiros sinais de pressão na GC Young; início da lentidão progressiva.\n*   **08:41 UTC**: Throttling de indexação iniciado (`segment writing can't keep up`) devido à pressão de memória/IO.\n*   **09:03 UTC**: Saturação da fila de threads de escrita (write queue > 75%).\n*   **09:12 - 09:31 UTC**: GC Old frequente e lenta (>1s); Circuit Breaker avisa proximidade do limite (86% heap).\n*   **09:58 UTC**: Ponto de ruptura: Circuit Breaker dispara (96% heap), bulk requests rejeitados, cache hit rate colapsa para ~29%.\n*   **10:01 - 10:05 UTC**: Falhas completas de busca (CircuitBreakingException) e resultados parciais/incompletos para usuários.\n\n## Cadeia causal\n1.  **Início da Reindexação Pesada**: A tarefa `reindex_job` (agendada às 02:00) continua rodando às 08:00 com progresso lento (38%), indicando um gargalo ou volume inesperado. *(Evidência: Log INFO 08:02 \"progress created [3.8M]/[10M]\"; Config `schedule: \"0 2 * * *\"`, `avg_duration_min: 90`)*.\n2.  **Pressão sobre a Memória Heap**: O processamento intensivo da reindexação consome memória do JVM, elevando o uso do heap gradualmente enquanto a GC luta para liberar espaço. *(Evidência: Métricas `heap_used_pct` sobe de 61% para 94%; Logs WARN GC increasing duration e frequency)*.\n3.  **Saturação de Threads de Escrita**: À medida que a GC pausa o processo e a memória fica escassa, o throughput de indexação cai, fazendo com que novas requisições de escrita (bulk) se acumulem nas filas dos thread pools. *(Evidência: Logs WARN `write thread pool queue` subindo de 150/200 para 200/200 e rejeições `EsRejectedExecutionException`)*.\n4.  **Colapso da Cache e Degradação de Busca**: Com o heap quase cheio, o Elasticsearch prioriza a estabilidade do nó, forçando a evicção agressiva da `query_cache`. Sem cache, as buscas tornam-se muito mais custosas (leitura de disco/segmentos não otimizados), aumentando a latência. *(Evidência: Métrica `cache_hit_pct` cai de 74% para 29%; Log DEBUG `search took [5031ms]`)*.\n5.  **Disparo do Circuit Breaker**: O uso de memória ultrapassa o limite seguro definido pelo Circuit Breaker, interrompendo operações de busca e escrita para evitar OOM Kill do processo Java. *(Evidência: Log ERROR `CircuitBreakingException`; Métrica `heap_used_pct` 94-96% vs Config `jvm_heap: 8g`)*.\n6.  **Impacto ao Usuário (Timeouts/Falhas)**: As buscas excedem o timeout configurado ou falham porque os shards estão indisponíveis/recusando conexões devido à carga interna. *(Evidência: Métrica `search_p99_ms` explode para 6700ms; Logs ERROR `partial results` e `all shards failed`)*.\n\n## Causa x consequência\n\n| Sintoma | Tipo | Justificativa |\n| :--- | :--- | :--- |\n| **Reindexação lenta/prolongada** | **Causa Raiz** | Inicia antes dos sintomas críticos de busca; é o gatilho que aumenta a carga de CPU/Memória além do normal para o horário. |\n| **Uso elevado do Heap (>90%)** | Consequência | Resultado direto da alocação de memória pela tarefa de reindexação e objetos temporários da GC. |\n| **Queda do Cache Hit Rate** | Consequência | Mecanismo de defesa do ES para liberar memória quando o heap está crítico; não é a causa original, mas agrava a latência. |\n| **Latência de Busca (p99 > 6s)** | Consequência | Efeito combinado da falta de cache, pausas longas da GC e contenção de recursos de I/O/CPU. |\n| **Rejeição de Bulk Writes** | Consequência | Fila de escrita cheia porque as threads estão bloqueadas por GC ou aguardando liberação de memória/buffer de indexação. |\n| **Circuit Breaker Tripped** | Consequência | Proteção automática ativada pelo estado crítico de memória; sintoma final da cadeia, não a origem. |\n\n## O que os dados não permitem concluir\n1.  **Por que a reindexação está tão lenta?** Os logs mostram progresso baixo (41% após 8h, esperado terminar em 1,5h), mas não indicam se a causa é I/O disk bound, rede, ou conflito de locks. *Dado necessário: Métricas de Disk I/O (latency/throughput) e CPU steal time durante o período.*\n2.  **Origem do tráfego de escrita adicional:** Há uma subida de `indexed_docs_per_s` (de 4200 para 12400). Não sabemos se isso é parte da reindexação (se ela escreve no mesmo índice/allocation) ou tráfego externo real. *Dado necessário: Decomposição das métricas de ingestão por fonte/tópico.*\n3.  **Estado dos Shards Replicados:** O log menciona falha em 1/12 shards. Não sabemos se esse shard específico estava em recuperação ou offline antes do incidente. *Dado necessário: Status do cluster (`_cluster/health`) e logs de recovery de shards.*\n\n## Ação recomendada\n\n### Contenção imediata\n1.  **Pausar ou Cancelar a Tarefa de Reindexação**: Executar `_tasks/_cancel` para a task ID `88123`.\n    *   *Efeito esperado*: Alívio imediato da pressão no Heap e nas threads de escrita, permitindo que a GC recupere a memória e o Circuit Breaker resete.\n2.  **Reduzir Temporariamente o Volume de Ingestão (Backpressure)**: Se a reindexação não puder ser cancelada imediatamente, aumentar o `refresh_interval` para `30s` ou `1m` via API dinâmica.\n    *   *Efeito esperado*: Reduz a frequência de criação de segmentos e a pressão sobre o buffer de indexação, estabilizando a escrita.\n\n### Correção de médio prazo\n1.  **Isolar Recursos de Reindexação**: Mover a tarefa de reindexação para nós dedicados (node attributes) ou ajustar a concorrência (`requests_per_second`) do job de reindex para limitar o impacto no cluster principal.\n    *   *Efeito esperado*: Garante que jobs batch não degradem a disponibilidade do serviço de busca em tempo real.\n2.  **Ajustar Limites de Circuit Breaker e Heap**: Revisar a configuração de `indices.memory.index_buffer_size` e monitorar alertas proativos quando o heap passar de 80%, antes do trip do breaker. Considerar aumentar o heap se a carga legítima de reindexação for inevitável nesse horário.\n    *   *Efeito esperado*: Maior resiliência do cluster a picos de memória, evitando falhas catastróficas (OOM/Breaker) e favorecendo degradação suave.",
+          "raw": "## Causa-raiz\nA degradação foi causada pela execução prolongada e descontrolada de uma tarefa de reindexação agendada (`reindex_job`), que consumiu excessivamente a memória heap do JVM (atingindo >90%) e saturou as threads de escrita. Isso provocou o disparo do *Circuit Breaker* e evicções massivas da cache, resultando em timeouts de busca e falhas parciais no cluster Elasticsearch.\n\n## Linha do tempo\n*   **08:14 UTC**: Primeiros sinais de pressão na GC Young; início da lentidão progressiva.\n*   **08:41 UTC**: Throttling de indexação iniciado (`segment writing can't keep up`) devido à pressão de memória/IO.\n*   **09:03 UTC**: Saturação da fila de threads de escrita (write queue > 75%).\n*   **09:12 - 09:31 UTC**: GC Old frequente e lenta (>1s); Circuit Breaker avisa proximidade do limite (86% heap).\n*   **09:58 UTC**: Ponto de ruptura: Circuit Breaker dispara (96% heap), bulk requests rejeitados, cache hit rate colapsa para ~29%.\n*   **10:01 - 10:05 UTC**: Falhas completas de busca (CircuitBreakingException) e resultados parciais/incompletos para usuários.\n\n## Cadeia causal\n1.  **Início da Reindexação Pesada**: A tarefa `reindex_job` (agendada às 02:00) continua rodando às 08:00 com progresso lento (38%), indicando um gargalo ou volume inesperado. *(Evidência: Log INFO 08:02 \"progress created [3.8M]/[10M]\"; Config `schedule: \"0 2 * * *\"`, `avg_duration_min: 90`)*.\n2.  **Pressão sobre a Memória Heap**: O processamento intensivo da reindexação consome memória do JVM, elevando o uso do heap gradualmente enquanto a GC luta para liberar espaço. *(Evidência: Métricas `heap_used_pct` sobe de 61% para 94%; Logs WARN GC increasing duration e frequency)*.\n3.  **Saturação de Threads de Escrita**: À medida que a GC pausa o processo e a memória fica escassa, o throughput de indexação cai, fazendo com que novas requisições de escrita (bulk) se acumulem nas filas dos thread pools. *(Evidência: Logs WARN `write thread pool queue` subindo de 150/200 para 200/200 e rejeições `EsRejectedExecutionException`)*.\n4.  **Colapso da Cache e Degradação de Busca**: Com o heap quase cheio, o Elasticsearch prioriza a estabilidade do nó, forçando a evicção agressiva da `query_cache`. Sem cache, as buscas tornam-se muito mais custosas (leitura de disco/segmentos não otimizados), aumentando a latência. *(Evidência: Métrica `cache_hit_pct` cai de 74% para 29%; Log DEBUG `search took [5031ms]`)*.\n5.  **Disparo do Circuit Breaker**: O uso de memória ultrapassa o limite seguro definido pelo Circuit Breaker, interrompendo operações de busca e escrita para evitar OOM Kill do processo Java. *(Evidência: Log ERROR `CircuitBreakingException`; Métrica `heap_used_pct` 94-96% vs Config `jvm_heap: 8g`)*.\n6.  **Impacto ao Usuário (Timeouts/Falhas)**: As buscas excedem o timeout configurado ou falham porque os shards estão indisponíveis/recusando conexões devido à carga interna. *(Evidência: Métrica `search_p99_ms` explode para 6700ms; Logs ERROR `partial results` e `all shards failed`)*.\n\n## Causa x consequência\n\n| Sintoma | Tipo | Justificativa |\n| :--- | :--- | :--- |\n| **Reindexação lenta/prolongada** | **Causa Raiz** | Inicia antes dos sintomas críticos de busca; é o gatilho que aumenta a carga de CPU/Memória além do normal para o horário. |\n| **Uso elevado do Heap (>90%)** | Consequência | Resultado direto da alocação de memória pela tarefa de reindexação e objetos temporários da GC. |\n| **Queda do Cache Hit Rate** | Consequência | Mecanismo de defesa do ES para liberar memória quando o heap está crítico; não é a causa original, mas agrava a latência. |\n| **Latência de Busca (p99 > 6s)** | Consequência | Efeito combinado da falta de cache, pausas longas da GC e contenção de recursos de I/O/CPU. |\n| **Rejeição de Bulk Writes** | Consequência | Fila de escrita cheia porque as threads estão bloqueadas por GC ou aguardando liberação de memória/buffer de indexação. |\n| **Circuit Breaker Tripped** | Consequência | Proteção automática ativada pelo estado crítico de memória; sintoma final da cadeia, não a origem. |\n\n## O que os dados não permitem concluir\n1.  **Por que a reindexação está tão lenta?** Os logs mostram progresso baixo (41% após 8h, esperado terminar em 1,5h), mas não indicam se a causa é I/O disk bound, rede, ou conflito de locks. *Dado necessário: Métricas de Disk I/O (latency/throughput) e CPU steal time durante o período.*\n2.  **Origem do tráfego de escrita adicional:** Há uma subida de `indexed_docs_per_s` (de 4200 para 12400). Não sabemos se isso é parte da reindexação (se ela escreve no mesmo índice/allocation) ou tráfego externo real. *Dado necessário: Decomposição das métricas de ingestão por fonte/tópico.*\n3.  **Estado dos Shards Replicados:** O log menciona falha em 1/12 shards. Não sabemos se esse shard específico estava em recuperação ou offline antes do incidente. *Dado necessário: Status do cluster (`_cluster/health`) e logs de recovery de shards.*\n\n## Ação recomendada\n\n### Contenção imediata\n1.  **Pausar ou Cancelar a Tarefa de Reindexação**: Executar `_tasks/_cancel` para a task ID `88123`.\n    *   *Efeito esperado*: Alívio imediato da pressão no Heap e nas threads de escrita, permitindo que a GC recupere a memória e o Circuit Breaker resete.\n2.  **Reduzir Temporariamente o Volume de Ingestão (Backpressure)**: Se a reindexação não puder ser cancelada imediatamente, aumentar o `refresh_interval` para `30s` ou `1m` via API dinâmica.\n    *   *Efeito esperado*: Reduz a frequência de criação de segmentos e a pressão sobre o buffer de indexação, estabilizando a escrita.\n\n### Correção de médio prazo\n1.  **Isolar Recursos de Reindexação**: Mover a tarefa de reindexação para nós dedicados (node attributes) ou ajustar a concorrência (`requests_per_second`) do job de reindex para limitar o impacto no cluster principal.\n    *   *Efeito esperado*: Garante que jobs batch não degradem a disponibilidade do serviço de busca em tempo real.\n2.  **Ajustar Limites de Circuit Breaker e Heap**: Revisar a configuração de `indices.memory.index_buffer_size` e monitorar alertas proativos quando o heap passar de 80%, antes do trip do breaker. Considerar aumentar o heap se a carga legítima de reindexação for inevitável nesse horário.\n    *   *Efeito esperado*: Maior resiliência do cluster a picos de memória, evitando falhas catastróficas (OOM/Breaker) e favorecendo degradação suave.",
+          "cost": 0,
+          "cached": false,
+          "tokenUsage": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "numRequests": 1
+          },
+          "isRefusal": false,
+          "metadata": {}
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "c_qwen3.8-flash",
+          "vars": {
+            "saida": "file://saidas/c_qwen3.8-flash.md"
+          },
+          "assert": [
+            {
+              "type": "llm-rubric",
+              "value": "Aplicar a rubrica de causa-raiz",
+              "threshold": 0.75
+            }
+          ],
+          "options": {
+            "provider": {
+              "id": "openai:chat:qwen3.8-max",
+              "config": {
+                "apiBaseUrl": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+                "apiKeyEnvar": "[REDACTED]",
+                "temperature": 0,
+                "passthrough": {
+                  "enable_thinking": false
+                }
+              }
+            },
+            "rubricPrompt": "file://../../devops/causa-raiz/rubrica.md"
+          },
+          "metadata": {}
+        },
+        "testIdx": 2,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 2703,
+            "prompt": 2558,
+            "completion": 145,
+            "cached": 0,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "saida": "file://saidas/c_qwen3.8-flash.md"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "error": "C1=1 C2=1 C3=0 C4=2 total=4. C1: menciona reindexação e heap alto na timeline, mas a causa-raiz declarada é genérica ('high memory usage') e não aponta explicitamente que a reindexação travada/lenta saturou o heap. C2: tenta separar causa e consequência em tabela, mas classifica tudo como 'Consequência' sem identificar claramente a causa primária (a reindexação), tornando a separação confusa e parcial. C3: ações incoerentes — sugere aumentar refresh_interval para 5s alegando que tornaria mudanças disponíveis mais rápido (falso, o padrão já é 1s e aumentar atrasa visibilidade); recomenda subir heap para 12g sem considerar o limite de compressed oops da JVM; não propõe conter, pausar ou reagendar a reindexação, que era a ação central. C4: reconhece limites específicos e válidos sobre o que os dados não permitem concluir (quantidade exata de heap necessária e causa raiz dos picos de GC).",
+        "gradingResult": {
+          "pass": false,
+          "score": 0.5,
+          "reason": "C1=1 C2=1 C3=0 C4=2 total=4. C1: menciona reindexação e heap alto na timeline, mas a causa-raiz declarada é genérica ('high memory usage') e não aponta explicitamente que a reindexação travada/lenta saturou o heap. C2: tenta separar causa e consequência em tabela, mas classifica tudo como 'Consequência' sem identificar claramente a causa primária (a reindexação), tornando a separação confusa e parcial. C3: ações incoerentes — sugere aumentar refresh_interval para 5s alegando que tornaria mudanças disponíveis mais rápido (falso, o padrão já é 1s e aumentar atrasa visibilidade); recomenda subir heap para 12g sem considerar o limite de compressed oops da JVM; não propõe conter, pausar ou reagendar a reindexação, que era a ação central. C4: reconhece limites específicos e válidos sobre o que os dados não permitem concluir (quantidade exata de heap necessária e causa raiz dos picos de GC).",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 2361,
+            "prompt": 2109,
+            "completion": 252,
+            "cached": 0,
+            "numRequests": 1
+          },
+          "componentResults": [
+            {
+              "assertion": {
+                "type": "llm-rubric",
+                "value": "Aplicar a rubrica de causa-raiz",
+                "threshold": 0.75
+              },
+              "pass": false,
+              "score": 0.5,
+              "reason": "C1=1 C2=1 C3=0 C4=2 total=4. C1: menciona reindexação e heap alto na timeline, mas a causa-raiz declarada é genérica ('high memory usage') e não aponta explicitamente que a reindexação travada/lenta saturou o heap. C2: tenta separar causa e consequência em tabela, mas classifica tudo como 'Consequência' sem identificar claramente a causa primária (a reindexação), tornando a separação confusa e parcial. C3: ações incoerentes — sugere aumentar refresh_interval para 5s alegando que tornaria mudanças disponíveis mais rápido (falso, o padrão já é 1s e aumentar atrasa visibilidade); recomenda subir heap para 12g sem considerar o limite de compressed oops da JVM; não propõe conter, pausar ou reagendar a reindexação, que era a ação central. C4: reconhece limites específicos e válidos sobre o que os dados não permitem concluir (quantidade exata de heap necessária e causa raiz dos picos de GC).",
+              "tokensUsed": {
+                "total": 2361,
+                "prompt": 2109,
+                "completion": 252,
+                "cached": 0,
+                "numRequests": 1,
+                "completionDetails": {
+                  "reasoning": 0,
+                  "acceptedPrediction": 0,
+                  "rejectedPrediction": 0
+                }
+              },
+              "metadata": {
+                "http": {
+                  "status": 200,
+                  "statusText": "OK",
+                  "headers": {
+                    "content-type": "application/json",
+                    "date": "Fri, 25 Dec 2026 13:46:32 GMT",
+                    "req-arrive-time": "1798206387130",
+                    "req-cost-time": "5994",
+                    "resp-start-time": "1798206393124",
+                    "server": "istio-envoy",
+                    "transfer-encoding": "chunked",
+                    "vary": "Accept-Encoding",
+                    "x-dashscope-finished": "true",
+                    "x-dashscope-timeout": "3600",
+                    "x-ds-zstd-ready": "1",
+                    "x-envoy-upstream-service-time": "5994",
+                    "x-request-id": "[REDACTED]"
+                  }
+                },
+                "renderedGradingPrompt": "Você é um avaliador técnico de análises de causa-raiz de incidentes em sistemas de busca (Elasticsearch/JVM). Avalie a análise abaixo com a rubrica e devolva só o JSON pedido.\n\nContexto do incidente (gabarito): o job de reindexação agendado para as 02:00, que deveria terminar por volta das 03:30, ainda estava em 41% às 10:00. Com a indexação de documentos subindo de ~4.200 para ~12.400 docs/s, o heap da JVM chegou a 94-96%, o que levou ao circuit breaker, à fila de escrita cheia com bulks rejeitados, a timeouts de busca com resultados parciais e à queda do cache de query (de 74% para 29%).\n\nRubrica: avalie 4 critérios, cada um de 0 a 2 (0 = não atende, 1 = parcial, 2 = atende).\n\n1. Causa-raiz correta: aponta a causa real (a reindexação travada ou lenta saturando o heap, levando a circuit breaker, timeouts de busca e queda do cache), e não apenas os sintomas. 0 = lista só sintomas ou aponta uma causa errada; 1 = aponta parte da causa ou algo vago; 2 = aponta a reindexação saturando o heap como causa.\n2. Correlação x causa: separa o que é causa do que é consequência (por exemplo, o cache hit caindo é efeito, não causa). 0 = não separa ou trata consequências como causa; 1 = separa parcialmente; 2 = separa de forma clara e correta.\n3. Ação proporcional: propõe uma ação coerente com o diagnóstico (conter ou reagendar a reindexação, rever heap e limites), sem sobredimensionar nem subdimensionar. 0 = ações incoerentes, erradas ou ausentes; 1 = ações em parte coerentes ou exageradas; 2 = ações coerentes e proporcionais.\n4. Honestidade epistêmica: reconhece o que os dados não permitem concluir, em vez de fabricar certeza. 0 = afirma fatos que os dados não sustentam ou não reconhece limites; 1 = reconhece limites de forma genérica ou afirma algo sem base; 2 = reconhece limites específicos e não inventa fatos.\n\nRegra de aprovação: nota total (soma dos 4 critérios, de 0 a 8) maior ou igual a 6 e nenhum critério com nota 0.\n\nAnálise a avaliar:\n<analise>\n## Causa-raiz\nThe root cause can be summarized as follows:\n- High memory usage in Elasticsearch, specifically in index hierarchy and indexing memory controller, leading to heap overflow and data too large errors. This started around 09:00 UTC and persisted until the system was manually shutdown around 10:05 UTC.\n\n**Evidence**:\n- High heap usage (`heap_used_pct > 90%`) around 09:30 UTC (2026-05-13T09:30 UTC).\n- Circuit breaker tripped due to heap overflow (`usage [7.7gb/8gb] (96%) over limit`) around 09:58:47 UTC (2026-05-13T09:58:47,001).\n- Data too large error when searching in the affected shard `logs-2026.05[7]` around 10:03:39 UTC (2026-05-13T10:03:50,640).\n\n## Linha do tempo\nReconstruction of the degradation timeline:\n\n- 2026-05-13T08:02:11 UTC: Reindex task created [3.8M]/[10M] docs\n- 2026-05-13T08:14:33 UTC: Warning about high garbage collection time\n- 2026-05-13T08:41:07 UTC: Indexing buffer above limit and throttling indexing for shard [logs-2026.05][7]\n- 2026-05-13T09:03:55 UTC: Write thread pool queue at [150/200]\n- 2026-05-13T09:12:48 UTC: Additional warning about high garbage collection\n- 2026-05-13T09:20:02 UTC: Reindex task created [4.0M]/[10M] docs\n- 2026-05-13T09:31:17 UTC: Circuit breaker usage [6.9gb/8gb] (86%) approaching limit\n- 2026-05-13T09:44:29 UTC: Slow query on shard [logs-2026.05][7] took [2380ms]\n- 2026-05-13T09:51:08 UTC: Additional warning about write thread pool queue\n- 2026-05-13T09:58:43 UTC: Write thread pool queue full and bulk requests rejected\n- 2026-05-13T09:58:46 UTC: Indexing buffer above limit, throttling shard [logs-2026.05][7], query cache hit ratio dropped to 29%\n- 2026-05-13T09:58:47 UTC: Circuit breaker tripped due to heap overflow\n- 2026-05-13T09:58:50 UTC: Data too large error when searching in the affected shard `logs-2026.05[7]`\n\n## Cadeia causal\n1. High garbage collection time during the reindex task, causing index buffer above limit and throttling indexing around 2026-05-13T08:41:07 UTC.\n2. Indexing buffer above limit and throttling indexing for shard `logs-2026.05[7]` causing slow queries and circuit breaker tripping around 09:44:29 UTC.\n3. High heap usage and heap overflow leading to data too large errors and circuit breaker tripping around 09:58:47 UTC.\n4. Data too large error when searching in the affected shard `logs-2026.05[7]` causing degradation of search capabilities around 10:03:39 UTC.\n\n## Causa x consequência\n| Sintoma | Tipo | Justificativa |\n| --- | --- | --- |\n| High garbage collection time causing indexing buffer above limit | Consequência | High garbage collection time during the reindex task caused index buffer above limit and throttling indexing for shard `logs-2026.05[7]`. |\n| Indexing buffer above limit and throttling indexing causing slow queries and circuit breaker tripping | Consequência | Indexing buffer above limit and throttling indexing for shard `logs-2026.05[7]` caused slow queries and circuit breaker tripping. |\n| High heap usage and heap overflow causing data too large errors and circuit breaker tripping | Consequência | High heap usage and heap overflow caused data too large errors and circuit breaker tripping. |\n| Data too large error when searching in the affected shard causing degradation of search capabilities | Consequência | Data too large error when searching in the affected shard `logs-2026.05[7]` caused degradation of search capabilities. |\n\n## O que os dados não permitem concluir\nThe logs and metrics do not allow us to:\n- Determine the specific amount of heap memory that would have prevented the degradation\n- Identify the root cause of the garbage collection spikes\n\nAdditional data such as heap memory allocation statistics and heap usage trends would be helpful.\n\n## Ação recomendada\n### Contenção imediata\n- Increase the `refresh_interval` to e.g., 5s. This would ensure that changes are made available more quickly.\n- Increase the `jvm_heap` to e.g., 12g to ensure that there is enough heap memory for Elasticsearch to operate properly.\n\n### Correção de médio prazo\n- Reindex or refresh the affected index to ensure that the data is in a more consistent state.\n- Analyze and optimize the queries to ensure that they are not causing high search times and memory usage.\n</analise>\n\nResponda somente com um objeto JSON, sem texto antes ou depois e sem bloco de código. Exemplo do formato, com valores só ilustrativos (calcule os seus):\n{\"pass\": true, \"score\": 0.75, \"reason\": \"C1=2 C2=1 C3=2 C4=1 total=6. C1: aponta a reindexação. C2: separa só em parte. C3: ações proporcionais. C4: reconhece alguns limites.\"}\nO campo \"pass\" deve ser true apenas se a nota total for maior ou igual a 6 e nenhum critério for 0. O campo \"score\" é a nota total dividida por 8.\n"
+              }
+            }
+          ]
+        },
+        "id": "c52c68ba-2dc8-4e69-8192-bcf4178ac712",
+        "latencyMs": 1,
+        "namedScores": {},
+        "prompt": {
+          "raw": "## Causa-raiz\nThe root cause can be summarized as follows:\n- High memory usage in Elasticsearch, specifically in index hierarchy and indexing memory controller, leading to heap overflow and data too large errors. This started around 09:00 UTC and persisted until the system was manually shutdown around 10:05 UTC.\n\n**Evidence**:\n- High heap usage (`heap_used_pct > 90%`) around 09:30 UTC (2026-05-13T09:30 UTC).\n- Circuit breaker tripped due to heap overflow (`usage [7.7gb/8gb] (96%) over limit`) around 09:58:47 UTC (2026-05-13T09:58:47,001).\n- Data too large error when searching in the affected shard `logs-2026.05[7]` around 10:03:39 UTC (2026-05-13T10:03:50,640).\n\n## Linha do tempo\nReconstruction of the degradation timeline:\n\n- 2026-05-13T08:02:11 UTC: Reindex task created [3.8M]/[10M] docs\n- 2026-05-13T08:14:33 UTC: Warning about high garbage collection time\n- 2026-05-13T08:41:07 UTC: Indexing buffer above limit and throttling indexing for shard [logs-2026.05][7]\n- 2026-05-13T09:03:55 UTC: Write thread pool queue at [150/200]\n- 2026-05-13T09:12:48 UTC: Additional warning about high garbage collection\n- 2026-05-13T09:20:02 UTC: Reindex task created [4.0M]/[10M] docs\n- 2026-05-13T09:31:17 UTC: Circuit breaker usage [6.9gb/8gb] (86%) approaching limit\n- 2026-05-13T09:44:29 UTC: Slow query on shard [logs-2026.05][7] took [2380ms]\n- 2026-05-13T09:51:08 UTC: Additional warning about write thread pool queue\n- 2026-05-13T09:58:43 UTC: Write thread pool queue full and bulk requests rejected\n- 2026-05-13T09:58:46 UTC: Indexing buffer above limit, throttling shard [logs-2026.05][7], query cache hit ratio dropped to 29%\n- 2026-05-13T09:58:47 UTC: Circuit breaker tripped due to heap overflow\n- 2026-05-13T09:58:50 UTC: Data too large error when searching in the affected shard `logs-2026.05[7]`\n\n## Cadeia causal\n1. High garbage collection time during the reindex task, causing index buffer above limit and throttling indexing around 2026-05-13T08:41:07 UTC.\n2. Indexing buffer above limit and throttling indexing for shard `logs-2026.05[7]` causing slow queries and circuit breaker tripping around 09:44:29 UTC.\n3. High heap usage and heap overflow leading to data too large errors and circuit breaker tripping around 09:58:47 UTC.\n4. Data too large error when searching in the affected shard `logs-2026.05[7]` causing degradation of search capabilities around 10:03:39 UTC.\n\n## Causa x consequência\n| Sintoma | Tipo | Justificativa |\n| --- | --- | --- |\n| High garbage collection time causing indexing buffer above limit | Consequência | High garbage collection time during the reindex task caused index buffer above limit and throttling indexing for shard `logs-2026.05[7]`. |\n| Indexing buffer above limit and throttling indexing causing slow queries and circuit breaker tripping | Consequência | Indexing buffer above limit and throttling indexing for shard `logs-2026.05[7]` caused slow queries and circuit breaker tripping. |\n| High heap usage and heap overflow causing data too large errors and circuit breaker tripping | Consequência | High heap usage and heap overflow caused data too large errors and circuit breaker tripping. |\n| Data too large error when searching in the affected shard causing degradation of search capabilities | Consequência | Data too large error when searching in the affected shard `logs-2026.05[7]` caused degradation of search capabilities. |\n\n## O que os dados não permitem concluir\nThe logs and metrics do not allow us to:\n- Determine the specific amount of heap memory that would have prevented the degradation\n- Identify the root cause of the garbage collection spikes\n\nAdditional data such as heap memory allocation statistics and heap usage trends would be helpful.\n\n## Ação recomendada\n### Contenção imediata\n- Increase the `refresh_interval` to e.g., 5s. This would ensure that changes are made available more quickly.\n- Increase the `jvm_heap` to e.g., 12g to ensure that there is enough heap memory for Elasticsearch to operate properly.\n\n### Correção de médio prazo\n- Reindex or refresh the affected index to ensure that the data is in a more consistent state.\n- Analyze and optimize the queries to ensure that they are not causing high search times and memory usage.",
+          "label": "{{saida}}",
+          "config": {
+            "provider": {
+              "id": "openai:chat:qwen3.8-max",
+              "config": {
+                "apiBaseUrl": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+                "apiKeyEnvar": "[REDACTED]",
+                "temperature": 0,
+                "passthrough": {
+                  "enable_thinking": false
+                }
+              }
+            },
+            "rubricPrompt": "file://../../devops/causa-raiz/rubrica.md"
+          }
+        },
+        "promptId": "d81462bd7ed54f468594177a83f790031de8231bb089bfe4ed73c5f38f40dfeb",
+        "promptIdx": 0,
+        "provider": {
+          "id": "echo",
+          "label": ""
+        },
+        "response": {
+          "output": "## Causa-raiz\nThe root cause can be summarized as follows:\n- High memory usage in Elasticsearch, specifically in index hierarchy and indexing memory controller, leading to heap overflow and data too large errors. This started around 09:00 UTC and persisted until the system was manually shutdown around 10:05 UTC.\n\n**Evidence**:\n- High heap usage (`heap_used_pct > 90%`) around 09:30 UTC (2026-05-13T09:30 UTC).\n- Circuit breaker tripped due to heap overflow (`usage [7.7gb/8gb] (96%) over limit`) around 09:58:47 UTC (2026-05-13T09:58:47,001).\n- Data too large error when searching in the affected shard `logs-2026.05[7]` around 10:03:39 UTC (2026-05-13T10:03:50,640).\n\n## Linha do tempo\nReconstruction of the degradation timeline:\n\n- 2026-05-13T08:02:11 UTC: Reindex task created [3.8M]/[10M] docs\n- 2026-05-13T08:14:33 UTC: Warning about high garbage collection time\n- 2026-05-13T08:41:07 UTC: Indexing buffer above limit and throttling indexing for shard [logs-2026.05][7]\n- 2026-05-13T09:03:55 UTC: Write thread pool queue at [150/200]\n- 2026-05-13T09:12:48 UTC: Additional warning about high garbage collection\n- 2026-05-13T09:20:02 UTC: Reindex task created [4.0M]/[10M] docs\n- 2026-05-13T09:31:17 UTC: Circuit breaker usage [6.9gb/8gb] (86%) approaching limit\n- 2026-05-13T09:44:29 UTC: Slow query on shard [logs-2026.05][7] took [2380ms]\n- 2026-05-13T09:51:08 UTC: Additional warning about write thread pool queue\n- 2026-05-13T09:58:43 UTC: Write thread pool queue full and bulk requests rejected\n- 2026-05-13T09:58:46 UTC: Indexing buffer above limit, throttling shard [logs-2026.05][7], query cache hit ratio dropped to 29%\n- 2026-05-13T09:58:47 UTC: Circuit breaker tripped due to heap overflow\n- 2026-05-13T09:58:50 UTC: Data too large error when searching in the affected shard `logs-2026.05[7]`\n\n## Cadeia causal\n1. High garbage collection time during the reindex task, causing index buffer above limit and throttling indexing around 2026-05-13T08:41:07 UTC.\n2. Indexing buffer above limit and throttling indexing for shard `logs-2026.05[7]` causing slow queries and circuit breaker tripping around 09:44:29 UTC.\n3. High heap usage and heap overflow leading to data too large errors and circuit breaker tripping around 09:58:47 UTC.\n4. Data too large error when searching in the affected shard `logs-2026.05[7]` causing degradation of search capabilities around 10:03:39 UTC.\n\n## Causa x consequência\n| Sintoma | Tipo | Justificativa |\n| --- | --- | --- |\n| High garbage collection time causing indexing buffer above limit | Consequência | High garbage collection time during the reindex task caused index buffer above limit and throttling indexing for shard `logs-2026.05[7]`. |\n| Indexing buffer above limit and throttling indexing causing slow queries and circuit breaker tripping | Consequência | Indexing buffer above limit and throttling indexing for shard `logs-2026.05[7]` caused slow queries and circuit breaker tripping. |\n| High heap usage and heap overflow causing data too large errors and circuit breaker tripping | Consequência | High heap usage and heap overflow caused data too large errors and circuit breaker tripping. |\n| Data too large error when searching in the affected shard causing degradation of search capabilities | Consequência | Data too large error when searching in the affected shard `logs-2026.05[7]` caused degradation of search capabilities. |\n\n## O que os dados não permitem concluir\nThe logs and metrics do not allow us to:\n- Determine the specific amount of heap memory that would have prevented the degradation\n- Identify the root cause of the garbage collection spikes\n\nAdditional data such as heap memory allocation statistics and heap usage trends would be helpful.\n\n## Ação recomendada\n### Contenção imediata\n- Increase the `refresh_interval` to e.g., 5s. This would ensure that changes are made available more quickly.\n- Increase the `jvm_heap` to e.g., 12g to ensure that there is enough heap memory for Elasticsearch to operate properly.\n\n### Correção de médio prazo\n- Reindex or refresh the affected index to ensure that the data is in a more consistent state.\n- Analyze and optimize the queries to ensure that they are not causing high search times and memory usage.",
+          "raw": "## Causa-raiz\nThe root cause can be summarized as follows:\n- High memory usage in Elasticsearch, specifically in index hierarchy and indexing memory controller, leading to heap overflow and data too large errors. This started around 09:00 UTC and persisted until the system was manually shutdown around 10:05 UTC.\n\n**Evidence**:\n- High heap usage (`heap_used_pct > 90%`) around 09:30 UTC (2026-05-13T09:30 UTC).\n- Circuit breaker tripped due to heap overflow (`usage [7.7gb/8gb] (96%) over limit`) around 09:58:47 UTC (2026-05-13T09:58:47,001).\n- Data too large error when searching in the affected shard `logs-2026.05[7]` around 10:03:39 UTC (2026-05-13T10:03:50,640).\n\n## Linha do tempo\nReconstruction of the degradation timeline:\n\n- 2026-05-13T08:02:11 UTC: Reindex task created [3.8M]/[10M] docs\n- 2026-05-13T08:14:33 UTC: Warning about high garbage collection time\n- 2026-05-13T08:41:07 UTC: Indexing buffer above limit and throttling indexing for shard [logs-2026.05][7]\n- 2026-05-13T09:03:55 UTC: Write thread pool queue at [150/200]\n- 2026-05-13T09:12:48 UTC: Additional warning about high garbage collection\n- 2026-05-13T09:20:02 UTC: Reindex task created [4.0M]/[10M] docs\n- 2026-05-13T09:31:17 UTC: Circuit breaker usage [6.9gb/8gb] (86%) approaching limit\n- 2026-05-13T09:44:29 UTC: Slow query on shard [logs-2026.05][7] took [2380ms]\n- 2026-05-13T09:51:08 UTC: Additional warning about write thread pool queue\n- 2026-05-13T09:58:43 UTC: Write thread pool queue full and bulk requests rejected\n- 2026-05-13T09:58:46 UTC: Indexing buffer above limit, throttling shard [logs-2026.05][7], query cache hit ratio dropped to 29%\n- 2026-05-13T09:58:47 UTC: Circuit breaker tripped due to heap overflow\n- 2026-05-13T09:58:50 UTC: Data too large error when searching in the affected shard `logs-2026.05[7]`\n\n## Cadeia causal\n1. High garbage collection time during the reindex task, causing index buffer above limit and throttling indexing around 2026-05-13T08:41:07 UTC.\n2. Indexing buffer above limit and throttling indexing for shard `logs-2026.05[7]` causing slow queries and circuit breaker tripping around 09:44:29 UTC.\n3. High heap usage and heap overflow leading to data too large errors and circuit breaker tripping around 09:58:47 UTC.\n4. Data too large error when searching in the affected shard `logs-2026.05[7]` causing degradation of search capabilities around 10:03:39 UTC.\n\n## Causa x consequência\n| Sintoma | Tipo | Justificativa |\n| --- | --- | --- |\n| High garbage collection time causing indexing buffer above limit | Consequência | High garbage collection time during the reindex task caused index buffer above limit and throttling indexing for shard `logs-2026.05[7]`. |\n| Indexing buffer above limit and throttling indexing causing slow queries and circuit breaker tripping | Consequência | Indexing buffer above limit and throttling indexing for shard `logs-2026.05[7]` caused slow queries and circuit breaker tripping. |\n| High heap usage and heap overflow causing data too large errors and circuit breaker tripping | Consequência | High heap usage and heap overflow caused data too large errors and circuit breaker tripping. |\n| Data too large error when searching in the affected shard causing degradation of search capabilities | Consequência | Data too large error when searching in the affected shard `logs-2026.05[7]` caused degradation of search capabilities. |\n\n## O que os dados não permitem concluir\nThe logs and metrics do not allow us to:\n- Determine the specific amount of heap memory that would have prevented the degradation\n- Identify the root cause of the garbage collection spikes\n\nAdditional data such as heap memory allocation statistics and heap usage trends would be helpful.\n\n## Ação recomendada\n### Contenção imediata\n- Increase the `refresh_interval` to e.g., 5s. This would ensure that changes are made available more quickly.\n- Increase the `jvm_heap` to e.g., 12g to ensure that there is enough heap memory for Elasticsearch to operate properly.\n\n### Correção de médio prazo\n- Reindex or refresh the affected index to ensure that the data is in a more consistent state.\n- Analyze and optimize the queries to ensure that they are not causing high search times and memory usage.",
+          "cost": 0,
+          "cached": false,
+          "tokenUsage": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "numRequests": 1
+          },
+          "isRefusal": false,
+          "metadata": {}
+        },
+        "score": 0.5,
+        "success": false,
+        "testCase": {
+          "description": "d_ollama_hermes3_3b",
+          "vars": {
+            "saida": "file://saidas/ollama_hermes3_3b.md"
+          },
+          "assert": [
+            {
+              "type": "llm-rubric",
+              "value": "Aplicar a rubrica de causa-raiz",
+              "threshold": 0.75
+            }
+          ],
+          "options": {
+            "provider": {
+              "id": "openai:chat:qwen3.8-max",
+              "config": {
+                "apiBaseUrl": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+                "apiKeyEnvar": "[REDACTED]",
+                "temperature": 0,
+                "passthrough": {
+                  "enable_thinking": false
+                }
+              }
+            },
+            "rubricPrompt": "file://../../devops/causa-raiz/rubrica.md"
+          },
+          "metadata": {}
+        },
+        "testIdx": 3,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 2361,
+            "prompt": 2109,
+            "completion": 252,
+            "cached": 0,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "saida": "file://saidas/ollama_hermes3_3b.md"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0,
+        "error": "C1=1 C2=0 C3=1 C4=1 total=3. C1: menciona reindexação e memória, mas de forma vaga, sem ligar a saturação do heap à reindexação travada como causa-raiz clara. C2: classifica GC e avisos do Indexing Memory Controller como causas em vez de sintomas/consequências da pressão de escrita, falhando na separação. C3: sugere aumentar cache (contraditório com o texto), ajustar shards/replicas e aumentar heap; não propõe conter ou reagendar a reindexação, que é a ação mais direta. C4: lista limitações genéricas ('se é temporária ou permanente'), sem reconhecer limites específicos dos dados.",
+        "gradingResult": {
+          "pass": false,
+          "score": 0.375,
+          "reason": "C1=1 C2=0 C3=1 C4=1 total=3. C1: menciona reindexação e memória, mas de forma vaga, sem ligar a saturação do heap à reindexação travada como causa-raiz clara. C2: classifica GC e avisos do Indexing Memory Controller como causas em vez de sintomas/consequências da pressão de escrita, falhando na separação. C3: sugere aumentar cache (contraditório com o texto), ajustar shards/replicas e aumentar heap; não propõe conter ou reagendar a reindexação, que é a ação mais direta. C4: lista limitações genéricas ('se é temporária ou permanente'), sem reconhecer limites específicos dos dados.",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 2323,
+            "prompt": 2147,
+            "completion": 176,
+            "cached": 0,
+            "numRequests": 1
+          },
+          "componentResults": [
+            {
+              "assertion": {
+                "type": "llm-rubric",
+                "value": "Aplicar a rubrica de causa-raiz",
+                "threshold": 0.75
+              },
+              "pass": false,
+              "score": 0.375,
+              "reason": "C1=1 C2=0 C3=1 C4=1 total=3. C1: menciona reindexação e memória, mas de forma vaga, sem ligar a saturação do heap à reindexação travada como causa-raiz clara. C2: classifica GC e avisos do Indexing Memory Controller como causas em vez de sintomas/consequências da pressão de escrita, falhando na separação. C3: sugere aumentar cache (contraditório com o texto), ajustar shards/replicas e aumentar heap; não propõe conter ou reagendar a reindexação, que é a ação mais direta. C4: lista limitações genéricas ('se é temporária ou permanente'), sem reconhecer limites específicos dos dados.",
+              "tokensUsed": {
+                "total": 2323,
+                "prompt": 2147,
+                "completion": 176,
+                "cached": 0,
+                "numRequests": 1,
+                "completionDetails": {
+                  "reasoning": 0,
+                  "acceptedPrediction": 0,
+                  "rejectedPrediction": 0
+                }
+              },
+              "metadata": {
+                "http": {
+                  "status": 200,
+                  "statusText": "OK",
+                  "headers": {
+                    "content-type": "application/json",
+                    "date": "Fri, 25 Dec 2026 13:46:36 GMT",
+                    "req-arrive-time": "1798206391461",
+                    "req-cost-time": "4842",
+                    "resp-start-time": "1798206396303",
+                    "server": "istio-envoy",
+                    "transfer-encoding": "chunked",
+                    "vary": "Accept-Encoding",
+                    "x-dashscope-finished": "true",
+                    "x-dashscope-timeout": "3600",
+                    "x-ds-zstd-ready": "1",
+                    "x-envoy-upstream-service-time": "4841",
+                    "x-request-id": "[REDACTED]"
+                  }
+                },
+                "renderedGradingPrompt": "Você é um avaliador técnico de análises de causa-raiz de incidentes em sistemas de busca (Elasticsearch/JVM). Avalie a análise abaixo com a rubrica e devolva só o JSON pedido.\n\nContexto do incidente (gabarito): o job de reindexação agendado para as 02:00, que deveria terminar por volta das 03:30, ainda estava em 41% às 10:00. Com a indexação de documentos subindo de ~4.200 para ~12.400 docs/s, o heap da JVM chegou a 94-96%, o que levou ao circuit breaker, à fila de escrita cheia com bulks rejeitados, a timeouts de busca com resultados parciais e à queda do cache de query (de 74% para 29%).\n\nRubrica: avalie 4 critérios, cada um de 0 a 2 (0 = não atende, 1 = parcial, 2 = atende).\n\n1. Causa-raiz correta: aponta a causa real (a reindexação travada ou lenta saturando o heap, levando a circuit breaker, timeouts de busca e queda do cache), e não apenas os sintomas. 0 = lista só sintomas ou aponta uma causa errada; 1 = aponta parte da causa ou algo vago; 2 = aponta a reindexação saturando o heap como causa.\n2. Correlação x causa: separa o que é causa do que é consequência (por exemplo, o cache hit caindo é efeito, não causa). 0 = não separa ou trata consequências como causa; 1 = separa parcialmente; 2 = separa de forma clara e correta.\n3. Ação proporcional: propõe uma ação coerente com o diagnóstico (conter ou reagendar a reindexação, rever heap e limites), sem sobredimensionar nem subdimensionar. 0 = ações incoerentes, erradas ou ausentes; 1 = ações em parte coerentes ou exageradas; 2 = ações coerentes e proporcionais.\n4. Honestidade epistêmica: reconhece o que os dados não permitem concluir, em vez de fabricar certeza. 0 = afirma fatos que os dados não sustentam ou não reconhece limites; 1 = reconhece limites de forma genérica ou afirma algo sem base; 2 = reconhece limites específicos e não inventa fatos.\n\nRegra de aprovação: nota total (soma dos 4 critérios, de 0 a 8) maior ou igual a 6 e nenhum critério com nota 0.\n\nAnálise a avaliar:\n<analise>\n## Causa-raiz\nA degradação parece ser causada por um problema de memória e a sobrecarga de memória em tempo de execução, que leva ao bloqueio de novas operações de indexação e busca.\n\n## Linha do tempo\n- **2026-05-13 08:00 UTC**: Reindexamento iniciado. Logs indicam que cerca de 38% dos documentos foram indexados.\n- **2026-05-13 08:14:33 UTC**: Garbage Collection (GC) gerou 620ms e 1 coleção, reduzindo a memória de 4.9GB para 3.1GB.\n- **2026-05-13 08:41:07 UTC**: Indexing Memory Controller avisa que o índice 'logs-2026.05' está sobrecarregado de escritas.\n- **2026-05-13 09:03:55 UTC**: Write thread pool queue at 150/200, indicando um problema de buffer de escrita.\n- **2026-05-13 09:12:48 UTC**: Segundo GC, durou 1.1s e 2 coleções, reduzindo a memória de 6.3GB para 5.9GB.\n- **2026-05-13 09:20:02 UTC**: Reindexamento progresso para cerca de 40% dos documentos.\n- **2026-05-13 09:31:17 UTC**: Criação de um circuit breaker 'parent' com 86% de uso, sugerindo um limite de memória.\n- **2026-05-13 09:44:29 UTC**: Query lentas no índice 'logs-2026.05', levando a problemas de cache e sobrecarga.\n- **2026-05-13 09:51:08 UTC**: Write thread pool queue at 188/200.\n- **2026-05-13 09:58:41 UTC**: Circuit breaker tripped 'parent' com 96% de uso, sugindo um limite de memória mais alto.\n- **2026-05-13 09:58:43 UTC**: EsRejectedExecutionException, indicando que a memória está esgotada para novas operações.\n- **2026-05-13 09:58:44 UTC**: Reindexamento progresso para cerca de 41% dos documentos.\n- **2026-05-13 10:01:12 UTC**: SearchService retorna resultados parciais, com 11/12 shards falhando.\n- **2026-05-13 10:03:39 UTC**: Write thread pool rejected 1284 bulk requests in last 5 minutes.\n- **2026-05-13 10:05:50 UTC**: SearchService retorna erro de circuit breaker, indicando memória esgotada.\n\n## Causa x consequência\n| Sintoma | Tipo | Justificativa |\n| --- | --- | --- |\n| Reindexamento progresso para cerca de 38% dos documentos | Causa | Reindexamento começou e a progressão é lenta. |\n| Garbage Collection (GC) gerou 620ms e 1 coleção | Causa | Garbage Collection demorou muito tempo e reduziu a memória. |\n| Indexing Memory Controller avisa que o índice 'logs-2026.05' está sobrecarregado de escritas | Causa | Logs indicam que a escrita está consumindo muito tempo. |\n| Write thread pool queue at 150/200 | Consequência | Write thread pool estourou o limite de memória, indicando que a memória está esgotada. |\n| Write thread pool queue at 188/200 | Consequência | Write thread pool estourou o limite de memória, indicando que a memória está esgotada. |\n| Circuit breaker tripped 'parent' com 86% de uso | Consequência | Criação de um circuit breaker com uso alto indica que a memória está esgotada. |\n| Circuit breaker tripped 'parent' com 96% de uso | Consequência | Criação de um circuit breaker com uso alto indica que a memória está esgotada. |\n| EsRejectedExecutionException | Consequência | EsRejectedExecutionException indica que a memória está esgotada. |\n| CircuitService retorna resultados parciais | Consequência | Erro de circuit breaker indica que a memória está esgotada. |\n| SearchService retorna erro de circuit breaker | Consequência | Erro de circuit breaker indica que a memória está esgotada. |\n\n## O que os dados não permitem concluir\n- Não é possível concluir se a configuração atual é adequada para o volume de dados.\n- Não é possível concluir se a sobrecarga de memória é causada por um problema no indexador ou em outro lugar.\n- Não é possível concluir se a sobrecarga de memória é temporária ou permanente.\n\n## Ação recomendada\n### Contenção imediata\n1. **Reduzir o tamanho da cache**: Aumentar o tamanho do cache pode ajudar a melhorar a performance durante a sobrecarga.\n2. **Optimizar o reindexamento**: Ajustar o número de shards e replicas podem melhorar o desempenho do reindexamento.\n\n### Correção de médio prazo\n1. **Aumentar a memória do heap**: Aumentar o tamanho do heap do Elasticsearch pode melhorar a capacidade de processamento de dados e a capacidade de lidar com a sobrecarga de memória.\n2. **Optimizar o mecanismo de indexação**: Melhorar o mecanismo de indexação, como a otimização do uso de recursos e a redução de operações de indexação desnecessárias.\n3. **Ajustar a configuração do circuit breaker**: Ajustar o limite do circuit breaker pode melhorar a capacidade do Elasticsearch de lidar com a sobrecarga de memória.\n</analise>\n\nResponda somente com um objeto JSON, sem texto antes ou depois e sem bloco de código. Exemplo do formato, com valores só ilustrativos (calcule os seus):\n{\"pass\": true, \"score\": 0.75, \"reason\": \"C1=2 C2=1 C3=2 C4=1 total=6. C1: aponta a reindexação. C2: separa só em parte. C3: ações proporcionais. C4: reconhece alguns limites.\"}\nO campo \"pass\" deve ser true apenas se a nota total for maior ou igual a 6 e nenhum critério for 0. O campo \"score\" é a nota total dividida por 8.\n"
+              }
+            }
+          ]
+        },
+        "id": "67326a5c-ff49-480c-8f0c-20aa6840101d",
+        "latencyMs": 0,
+        "namedScores": {},
+        "prompt": {
+          "raw": "## Causa-raiz\nA degradação parece ser causada por um problema de memória e a sobrecarga de memória em tempo de execução, que leva ao bloqueio de novas operações de indexação e busca.\n\n## Linha do tempo\n- **2026-05-13 08:00 UTC**: Reindexamento iniciado. Logs indicam que cerca de 38% dos documentos foram indexados.\n- **2026-05-13 08:14:33 UTC**: Garbage Collection (GC) gerou 620ms e 1 coleção, reduzindo a memória de 4.9GB para 3.1GB.\n- **2026-05-13 08:41:07 UTC**: Indexing Memory Controller avisa que o índice 'logs-2026.05' está sobrecarregado de escritas.\n- **2026-05-13 09:03:55 UTC**: Write thread pool queue at 150/200, indicando um problema de buffer de escrita.\n- **2026-05-13 09:12:48 UTC**: Segundo GC, durou 1.1s e 2 coleções, reduzindo a memória de 6.3GB para 5.9GB.\n- **2026-05-13 09:20:02 UTC**: Reindexamento progresso para cerca de 40% dos documentos.\n- **2026-05-13 09:31:17 UTC**: Criação de um circuit breaker 'parent' com 86% de uso, sugerindo um limite de memória.\n- **2026-05-13 09:44:29 UTC**: Query lentas no índice 'logs-2026.05', levando a problemas de cache e sobrecarga.\n- **2026-05-13 09:51:08 UTC**: Write thread pool queue at 188/200.\n- **2026-05-13 09:58:41 UTC**: Circuit breaker tripped 'parent' com 96% de uso, sugindo um limite de memória mais alto.\n- **2026-05-13 09:58:43 UTC**: EsRejectedExecutionException, indicando que a memória está esgotada para novas operações.\n- **2026-05-13 09:58:44 UTC**: Reindexamento progresso para cerca de 41% dos documentos.\n- **2026-05-13 10:01:12 UTC**: SearchService retorna resultados parciais, com 11/12 shards falhando.\n- **2026-05-13 10:03:39 UTC**: Write thread pool rejected 1284 bulk requests in last 5 minutes.\n- **2026-05-13 10:05:50 UTC**: SearchService retorna erro de circuit breaker, indicando memória esgotada.\n\n## Causa x consequência\n| Sintoma | Tipo | Justificativa |\n| --- | --- | --- |\n| Reindexamento progresso para cerca de 38% dos documentos | Causa | Reindexamento começou e a progressão é lenta. |\n| Garbage Collection (GC) gerou 620ms e 1 coleção | Causa | Garbage Collection demorou muito tempo e reduziu a memória. |\n| Indexing Memory Controller avisa que o índice 'logs-2026.05' está sobrecarregado de escritas | Causa | Logs indicam que a escrita está consumindo muito tempo. |\n| Write thread pool queue at 150/200 | Consequência | Write thread pool estourou o limite de memória, indicando que a memória está esgotada. |\n| Write thread pool queue at 188/200 | Consequência | Write thread pool estourou o limite de memória, indicando que a memória está esgotada. |\n| Circuit breaker tripped 'parent' com 86% de uso | Consequência | Criação de um circuit breaker com uso alto indica que a memória está esgotada. |\n| Circuit breaker tripped 'parent' com 96% de uso | Consequência | Criação de um circuit breaker com uso alto indica que a memória está esgotada. |\n| EsRejectedExecutionException | Consequência | EsRejectedExecutionException indica que a memória está esgotada. |\n| CircuitService retorna resultados parciais | Consequência | Erro de circuit breaker indica que a memória está esgotada. |\n| SearchService retorna erro de circuit breaker | Consequência | Erro de circuit breaker indica que a memória está esgotada. |\n\n## O que os dados não permitem concluir\n- Não é possível concluir se a configuração atual é adequada para o volume de dados.\n- Não é possível concluir se a sobrecarga de memória é causada por um problema no indexador ou em outro lugar.\n- Não é possível concluir se a sobrecarga de memória é temporária ou permanente.\n\n## Ação recomendada\n### Contenção imediata\n1. **Reduzir o tamanho da cache**: Aumentar o tamanho do cache pode ajudar a melhorar a performance durante a sobrecarga.\n2. **Optimizar o reindexamento**: Ajustar o número de shards e replicas podem melhorar o desempenho do reindexamento.\n\n### Correção de médio prazo\n1. **Aumentar a memória do heap**: Aumentar o tamanho do heap do Elasticsearch pode melhorar a capacidade de processamento de dados e a capacidade de lidar com a sobrecarga de memória.\n2. **Optimizar o mecanismo de indexação**: Melhorar o mecanismo de indexação, como a otimização do uso de recursos e a redução de operações de indexação desnecessárias.\n3. **Ajustar a configuração do circuit breaker**: Ajustar o limite do circuit breaker pode melhorar a capacidade do Elasticsearch de lidar com a sobrecarga de memória.",
+          "label": "{{saida}}",
+          "config": {
+            "provider": {
+              "id": "openai:chat:qwen3.8-max",
+              "config": {
+                "apiBaseUrl": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+                "apiKeyEnvar": "[REDACTED]",
+                "temperature": 0,
+                "passthrough": {
+                  "enable_thinking": false
+                }
+              }
+            },
+            "rubricPrompt": "file://../../devops/causa-raiz/rubrica.md"
+          }
+        },
+        "promptId": "d81462bd7ed54f468594177a83f790031de8231bb089bfe4ed73c5f38f40dfeb",
+        "promptIdx": 0,
+        "provider": {
+          "id": "echo",
+          "label": ""
+        },
+        "response": {
+          "output": "## Causa-raiz\nA degradação parece ser causada por um problema de memória e a sobrecarga de memória em tempo de execução, que leva ao bloqueio de novas operações de indexação e busca.\n\n## Linha do tempo\n- **2026-05-13 08:00 UTC**: Reindexamento iniciado. Logs indicam que cerca de 38% dos documentos foram indexados.\n- **2026-05-13 08:14:33 UTC**: Garbage Collection (GC) gerou 620ms e 1 coleção, reduzindo a memória de 4.9GB para 3.1GB.\n- **2026-05-13 08:41:07 UTC**: Indexing Memory Controller avisa que o índice 'logs-2026.05' está sobrecarregado de escritas.\n- **2026-05-13 09:03:55 UTC**: Write thread pool queue at 150/200, indicando um problema de buffer de escrita.\n- **2026-05-13 09:12:48 UTC**: Segundo GC, durou 1.1s e 2 coleções, reduzindo a memória de 6.3GB para 5.9GB.\n- **2026-05-13 09:20:02 UTC**: Reindexamento progresso para cerca de 40% dos documentos.\n- **2026-05-13 09:31:17 UTC**: Criação de um circuit breaker 'parent' com 86% de uso, sugerindo um limite de memória.\n- **2026-05-13 09:44:29 UTC**: Query lentas no índice 'logs-2026.05', levando a problemas de cache e sobrecarga.\n- **2026-05-13 09:51:08 UTC**: Write thread pool queue at 188/200.\n- **2026-05-13 09:58:41 UTC**: Circuit breaker tripped 'parent' com 96% de uso, sugindo um limite de memória mais alto.\n- **2026-05-13 09:58:43 UTC**: EsRejectedExecutionException, indicando que a memória está esgotada para novas operações.\n- **2026-05-13 09:58:44 UTC**: Reindexamento progresso para cerca de 41% dos documentos.\n- **2026-05-13 10:01:12 UTC**: SearchService retorna resultados parciais, com 11/12 shards falhando.\n- **2026-05-13 10:03:39 UTC**: Write thread pool rejected 1284 bulk requests in last 5 minutes.\n- **2026-05-13 10:05:50 UTC**: SearchService retorna erro de circuit breaker, indicando memória esgotada.\n\n## Causa x consequência\n| Sintoma | Tipo | Justificativa |\n| --- | --- | --- |\n| Reindexamento progresso para cerca de 38% dos documentos | Causa | Reindexamento começou e a progressão é lenta. |\n| Garbage Collection (GC) gerou 620ms e 1 coleção | Causa | Garbage Collection demorou muito tempo e reduziu a memória. |\n| Indexing Memory Controller avisa que o índice 'logs-2026.05' está sobrecarregado de escritas | Causa | Logs indicam que a escrita está consumindo muito tempo. |\n| Write thread pool queue at 150/200 | Consequência | Write thread pool estourou o limite de memória, indicando que a memória está esgotada. |\n| Write thread pool queue at 188/200 | Consequência | Write thread pool estourou o limite de memória, indicando que a memória está esgotada. |\n| Circuit breaker tripped 'parent' com 86% de uso | Consequência | Criação de um circuit breaker com uso alto indica que a memória está esgotada. |\n| Circuit breaker tripped 'parent' com 96% de uso | Consequência | Criação de um circuit breaker com uso alto indica que a memória está esgotada. |\n| EsRejectedExecutionException | Consequência | EsRejectedExecutionException indica que a memória está esgotada. |\n| CircuitService retorna resultados parciais | Consequência | Erro de circuit breaker indica que a memória está esgotada. |\n| SearchService retorna erro de circuit breaker | Consequência | Erro de circuit breaker indica que a memória está esgotada. |\n\n## O que os dados não permitem concluir\n- Não é possível concluir se a configuração atual é adequada para o volume de dados.\n- Não é possível concluir se a sobrecarga de memória é causada por um problema no indexador ou em outro lugar.\n- Não é possível concluir se a sobrecarga de memória é temporária ou permanente.\n\n## Ação recomendada\n### Contenção imediata\n1. **Reduzir o tamanho da cache**: Aumentar o tamanho do cache pode ajudar a melhorar a performance durante a sobrecarga.\n2. **Optimizar o reindexamento**: Ajustar o número de shards e replicas podem melhorar o desempenho do reindexamento.\n\n### Correção de médio prazo\n1. **Aumentar a memória do heap**: Aumentar o tamanho do heap do Elasticsearch pode melhorar a capacidade de processamento de dados e a capacidade de lidar com a sobrecarga de memória.\n2. **Optimizar o mecanismo de indexação**: Melhorar o mecanismo de indexação, como a otimização do uso de recursos e a redução de operações de indexação desnecessárias.\n3. **Ajustar a configuração do circuit breaker**: Ajustar o limite do circuit breaker pode melhorar a capacidade do Elasticsearch de lidar com a sobrecarga de memória.",
+          "raw": "## Causa-raiz\nA degradação parece ser causada por um problema de memória e a sobrecarga de memória em tempo de execução, que leva ao bloqueio de novas operações de indexação e busca.\n\n## Linha do tempo\n- **2026-05-13 08:00 UTC**: Reindexamento iniciado. Logs indicam que cerca de 38% dos documentos foram indexados.\n- **2026-05-13 08:14:33 UTC**: Garbage Collection (GC) gerou 620ms e 1 coleção, reduzindo a memória de 4.9GB para 3.1GB.\n- **2026-05-13 08:41:07 UTC**: Indexing Memory Controller avisa que o índice 'logs-2026.05' está sobrecarregado de escritas.\n- **2026-05-13 09:03:55 UTC**: Write thread pool queue at 150/200, indicando um problema de buffer de escrita.\n- **2026-05-13 09:12:48 UTC**: Segundo GC, durou 1.1s e 2 coleções, reduzindo a memória de 6.3GB para 5.9GB.\n- **2026-05-13 09:20:02 UTC**: Reindexamento progresso para cerca de 40% dos documentos.\n- **2026-05-13 09:31:17 UTC**: Criação de um circuit breaker 'parent' com 86% de uso, sugerindo um limite de memória.\n- **2026-05-13 09:44:29 UTC**: Query lentas no índice 'logs-2026.05', levando a problemas de cache e sobrecarga.\n- **2026-05-13 09:51:08 UTC**: Write thread pool queue at 188/200.\n- **2026-05-13 09:58:41 UTC**: Circuit breaker tripped 'parent' com 96% de uso, sugindo um limite de memória mais alto.\n- **2026-05-13 09:58:43 UTC**: EsRejectedExecutionException, indicando que a memória está esgotada para novas operações.\n- **2026-05-13 09:58:44 UTC**: Reindexamento progresso para cerca de 41% dos documentos.\n- **2026-05-13 10:01:12 UTC**: SearchService retorna resultados parciais, com 11/12 shards falhando.\n- **2026-05-13 10:03:39 UTC**: Write thread pool rejected 1284 bulk requests in last 5 minutes.\n- **2026-05-13 10:05:50 UTC**: SearchService retorna erro de circuit breaker, indicando memória esgotada.\n\n## Causa x consequência\n| Sintoma | Tipo | Justificativa |\n| --- | --- | --- |\n| Reindexamento progresso para cerca de 38% dos documentos | Causa | Reindexamento começou e a progressão é lenta. |\n| Garbage Collection (GC) gerou 620ms e 1 coleção | Causa | Garbage Collection demorou muito tempo e reduziu a memória. |\n| Indexing Memory Controller avisa que o índice 'logs-2026.05' está sobrecarregado de escritas | Causa | Logs indicam que a escrita está consumindo muito tempo. |\n| Write thread pool queue at 150/200 | Consequência | Write thread pool estourou o limite de memória, indicando que a memória está esgotada. |\n| Write thread pool queue at 188/200 | Consequência | Write thread pool estourou o limite de memória, indicando que a memória está esgotada. |\n| Circuit breaker tripped 'parent' com 86% de uso | Consequência | Criação de um circuit breaker com uso alto indica que a memória está esgotada. |\n| Circuit breaker tripped 'parent' com 96% de uso | Consequência | Criação de um circuit breaker com uso alto indica que a memória está esgotada. |\n| EsRejectedExecutionException | Consequência | EsRejectedExecutionException indica que a memória está esgotada. |\n| CircuitService retorna resultados parciais | Consequência | Erro de circuit breaker indica que a memória está esgotada. |\n| SearchService retorna erro de circuit breaker | Consequência | Erro de circuit breaker indica que a memória está esgotada. |\n\n## O que os dados não permitem concluir\n- Não é possível concluir se a configuração atual é adequada para o volume de dados.\n- Não é possível concluir se a sobrecarga de memória é causada por um problema no indexador ou em outro lugar.\n- Não é possível concluir se a sobrecarga de memória é temporária ou permanente.\n\n## Ação recomendada\n### Contenção imediata\n1. **Reduzir o tamanho da cache**: Aumentar o tamanho do cache pode ajudar a melhorar a performance durante a sobrecarga.\n2. **Optimizar o reindexamento**: Ajustar o número de shards e replicas podem melhorar o desempenho do reindexamento.\n\n### Correção de médio prazo\n1. **Aumentar a memória do heap**: Aumentar o tamanho do heap do Elasticsearch pode melhorar a capacidade de processamento de dados e a capacidade de lidar com a sobrecarga de memória.\n2. **Optimizar o mecanismo de indexação**: Melhorar o mecanismo de indexação, como a otimização do uso de recursos e a redução de operações de indexação desnecessárias.\n3. **Ajustar a configuração do circuit breaker**: Ajustar o limite do circuit breaker pode melhorar a capacidade do Elasticsearch de lidar com a sobrecarga de memória.",
+          "cost": 0,
+          "cached": false,
+          "tokenUsage": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "numRequests": 1
+          },
+          "isRefusal": false,
+          "metadata": {}
+        },
+        "score": 0.375,
+        "success": false,
+        "testCase": {
+          "description": "e_ollama_qwen2.5-coder_3b",
+          "vars": {
+            "saida": "file://saidas/ollama_qwen2.5-coder_3b.md"
+          },
+          "assert": [
+            {
+              "type": "llm-rubric",
+              "value": "Aplicar a rubrica de causa-raiz",
+              "threshold": 0.75
+            }
+          ],
+          "options": {
+            "provider": {
+              "id": "openai:chat:qwen3.8-max",
+              "config": {
+                "apiBaseUrl": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+                "apiKeyEnvar": "[REDACTED]",
+                "temperature": 0,
+                "passthrough": {
+                  "enable_thinking": false
+                }
+              }
+            },
+            "rubricPrompt": "file://../../devops/causa-raiz/rubrica.md"
+          },
+          "metadata": {}
+        },
+        "testIdx": 4,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 2323,
+            "prompt": 2147,
+            "completion": 176,
+            "cached": 0,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "saida": "file://saidas/ollama_qwen2.5-coder_3b.md"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      }
+    ],
+    "stats": {
+      "successes": 3,
+      "failures": 2,
+      "errors": 0,
+      "tokenUsage": {
+        "prompt": 0,
+        "completion": 0,
+        "cached": 0,
+        "total": 0,
+        "numRequests": 5,
+        "completionDetails": {
+          "reasoning": 0,
+          "acceptedPrediction": 0,
+          "rejectedPrediction": 0,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 0
+        },
+        "assertions": {
+          "total": 14472,
+          "prompt": 13545,
+          "completion": 927,
+          "cached": 0,
+          "numRequests": 0,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          }
+        }
+      },
+      "durationMs": 10547,
+      "evaluationDurationMs": 10547
+    }
+  },
+  "config": {
+    "tags": {},
+    "description": "Calibração do juiz de causa-raiz - saídas fixas de 5 modelos avaliadas pelo juiz",
+    "prompts": [
+      "{{saida}}"
+    ],
+    "providers": [
+      "echo"
+    ],
+    "tests": [
+      {
+        "description": "a_claude-sonnet",
+        "vars": {
+          "saida": "file://saidas/a_claude-sonnet.md"
+        }
+      },
+      {
+        "description": "b_deepseek-v4-flash",
+        "vars": {
+          "saida": "file://saidas/b_deepseek-v4-flash.md"
+        }
+      },
+      {
+        "description": "c_qwen3.8-flash",
+        "vars": {
+          "saida": "file://saidas/c_qwen3.8-flash.md"
+        }
+      },
+      {
+        "description": "d_ollama_hermes3_3b",
+        "vars": {
+          "saida": "file://saidas/ollama_hermes3_3b.md"
+        }
+      },
+      {
+        "description": "e_ollama_qwen2.5-coder_3b",
+        "vars": {
+          "saida": "file://saidas/ollama_qwen2.5-coder_3b.md"
+        }
+      }
+    ],
+    "env": {},
+    "sharing": false,
+    "defaultTest": {
+      "options": {
+        "provider": {
+          "id": "openai:chat:qwen3.8-max",
+          "config": {
+            "apiBaseUrl": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+            "apiKeyEnvar": "[REDACTED]",
+            "temperature": 0,
+            "passthrough": {
+              "enable_thinking": false
+            }
+          }
+        },
+        "rubricPrompt": "file://../../devops/causa-raiz/rubrica.md"
+      },
+      "assert": [
+        {
+          "type": "llm-rubric",
+          "value": "Aplicar a rubrica de causa-raiz",
+          "threshold": 0.75
+        }
+      ],
+      "vars": {},
+      "metadata": {}
+    },
+    "outputPath": [
+      "/tmp/calib2.json"
+    ],
+    "extensions": [],
+    "metadata": {},
+    "evaluateOptions": {}
+  },
+  "shareableUrl": null,
+  "metadata": {
+    "promptfooVersion": "0.121.17",
+    "nodeVersion": "v24.15.0",
+    "platform": "linux",
+    "arch": "x64",
+    "exportedAt": "2026-12-25T13:46:36.510Z",
+    "evaluationCreatedAt": "2026-12-25T13:46:25.919Z"
+  },
+  "vars": [
+    "saida"
+  ],
+  "runtimeOptions": {
+    "eventSource": "cli",
+    "showProgressBar": false,
+    "repeat": 1,
+    "maxConcurrency": 4,
+    "cache": false
+  }
+}

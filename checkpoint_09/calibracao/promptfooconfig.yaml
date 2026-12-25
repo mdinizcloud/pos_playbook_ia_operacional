@@ -1,0 +1,51 @@
+description: Calibração do juiz de causa-raiz - saídas fixas de 5 modelos avaliadas pelo juiz
+prompts:
+  - "{{saida}}"
+providers:
+  - echo
+defaultTest:
+  options:
+    provider:
+      id: openai:chat:qwen3.8-max
+      config:
+        apiBaseUrl: https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1
+        apiKeyEnvar: DASHSCOPE_API_KEY
+        temperature: 0
+        passthrough:
+          enable_thinking: false
+    rubricPrompt: file://../../devops/causa-raiz/rubrica.md
+  assert:
+    - type: llm-rubric
+      value: Aplicar a rubrica de causa-raiz
+      threshold: 0.75
+tests:
+  - description: a_claude-sonnet
+    vars:
+      saida: file://saidas/a_claude-sonnet.md
+      config: file://artefatos/config.txt
+      metricas: file://artefatos/metricas.txt
+      logs: file://artefatos/logs.txt
+  - description: b_deepseek-v4-flash
+    vars:
+      saida: file://saidas/b_deepseek-v4-flash.md
+      config: file://artefatos/config.txt
+      metricas: file://artefatos/metricas.txt
+      logs: file://artefatos/logs.txt
+  - description: c_qwen3.8-flash
+    vars:
+      saida: file://saidas/c_qwen3.8-flash.md
+      config: file://artefatos/config.txt
+      metricas: file://artefatos/metricas.txt
+      logs: file://artefatos/logs.txt
+  - description: d_ollama_hermes3_3b
+    vars:
+      saida: file://saidas/ollama_hermes3_3b.md
+      config: file://artefatos/config.txt
+      metricas: file://artefatos/metricas.txt
+      logs: file://artefatos/logs.txt
+  - description: e_ollama_qwen2.5-coder_3b
+    vars:
+      saida: file://saidas/ollama_qwen2.5-coder_3b.md
+      config: file://artefatos/config.txt
+      metricas: file://artefatos/metricas.txt
+      logs: file://artefatos/logs.txt
