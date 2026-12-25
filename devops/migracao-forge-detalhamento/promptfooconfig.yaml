@@ -1,0 +1,166 @@
+description: Testes do detalhamento da migração (blocos por etapa e juiz)
+prompts:
+  - file://prompt.md
+providers:
+  # O id "gpt-4o-mini" é só um nome conhecido para o promptfoo; o modelo chamado é o do passthrough.
+  - id: openai:chat:gpt-4o-mini
+    label: deepseek-v4-flash-0731 (DeepSeek)
+    config:
+      apiBaseUrl: https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1
+      apiKeyEnvar: DASHSCOPE_API_KEY
+      max_tokens: 8192
+      passthrough:
+        model: deepseek-v4-flash-0731
+        thinking:
+          type: disabled
+defaultTest:
+  options:
+    # Juiz de outro fornecedor e mais forte que o modelo que gera a saída.
+    provider:
+      id: openai:chat:qwen3.8-max
+      config:
+        apiBaseUrl: https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1
+        apiKeyEnvar: DASHSCOPE_API_KEY
+        temperature: 0
+        passthrough:
+          enable_thinking: false
+tests:
+  - description: Detalhamento do plano do Forge
+    vars:
+      plano: |
+        ## Estratégia
+
+        Migração incremental pelo padrão **strangler com execução paralela (shadow)**: o lote horário atual continua sendo a fonte oficial dos três dependentes enquanto uma trilha nova, em blocos pequenos, é construída ao lado, validada por reconciliação contra a saída antiga e só então assume a escrita das tabelas. Cada consumidor é movido separadamente, do menor para o maior impacto financeiro (Cerebro, Sentinel, billing da Pepper).
+
+        Isso atende aos requisitos porque:
+        - **Sem big-bang:** cada etapa tem critério de avanço e rollback próprios.
+        - **Dependentes protegidos:** o contrato implícito (esquema, partição horária, cadência) é preservado até o fim; a trilha nova materializa as mesmas partições horárias.
+        - **Reversível:** a saída antiga só é desligada depois de um período de estabilidade, e o cron permanece pronto para reativação.
+
+        As lacunas que bloqueiam o desenho (conteúdo das 14 etapas, idempotência, semântica do Relay, SLAs, leitores reais) viram a etapa inicial de investigação. Uma etapa de estabilização do lote atual vem antes, porque a falha em cascata (riscos 1–3) tornaria a comparação com a trilha nova pouco confiável.
+
+        ## Etapas
+
+        1. **Levantamento das lacunas bloqueantes**
+           - **Objetivo:** fechar as lacunas do diagnóstico que impedem o desenho: função, estado e idempotência das 14 etapas; onde há dados intermediários; volume por hora e picos; garantias, retenção e releitura por offset do Relay; como cada dependente lê (tabelas, colunas, partição); SLA de frescor; tolerância do Cerebro a duplicatas; tabelas e janela do billing; outros leitores do DW.
+           - **O que muda e o que continua igual:** nada muda em produção. Só leitura, inspeção de código e logs de acesso ao DW.
+           - **Dependentes afetados:** nenhum. Os três são consultados para confirmar uso e expectativas.
+           - **Critério para avançar:** 14 etapas classificadas (sem estado / agregação-junção-janela / escrita); inventário de leitores completo; esquemas atuais documentados; Relay confirmado como capaz de reler por offset; SLA ou tolerância registrada por dependente.
+           - **Como voltar atrás:** não se aplica (sem alteração).
+
+        2. **Estabilizar o lote atual e criar a linha de base**
+           - **Objetivo:** reduzir os riscos 1, 2, 3 e 7 e obter a referência que será usada na comparação.
+           - **O que muda e o que continua igual:** acrescentam-se trava contra execuções sobrepostas no cron, alertas de duração e atraso, métrica de volume por lote e marcação de partição completa/incompleta. A lógica das etapas e o formato das tabelas continuam iguais.
+           - **Dependentes afetados:** todos, positivamente. A marcação de completude passa a permitir ao billing e ao Sentinel distinguir partição fechada de parcial, sem mudar o que já leem.
+           - **Critério para avançar:** zero execuções sobrepostas em período de observação definido; alertas disparando em teste de falha; linha de base de duração e volume documentada; comportamento de reprocessamento (sobrescreve ou acrescenta) confirmado.
+           - **Como voltar atrás:** remover trava e alertas por configuração; não altera dados.
+
+        3. **Contratos de dados e testes de contrato**
+           - **Objetivo:** tornar explícito o contrato implícito (risco 6): esquema, partição horária e regras de completude por tabela consumida.
+           - **O que muda e o que continua igual:** adicionam-se esquemas versionados e testes automáticos de contrato sobre as tabelas atuais. As tabelas não mudam.
+           - **Dependentes afetados:** Sentinel, Cerebro e Pepper revisam e aprovam o contrato do que leem.
+           - **Critério para avançar:** contrato aprovado pelos três; testes rodando a cada lote e passando; qualquer mudança de esquema passa a falhar o teste antes de chegar ao consumidor.
+           - **Como voltar atrás:** desativar os testes; nenhuma dependência de produção.
+
+        4. **Isolar as fronteiras entre etapas (checkpoints)**
+           - **Objetivo:** criar pontos de corte nas 14 etapas (risco 4), definindo interfaces persistidas entre as que forem migrar separadamente e tornando a escrita no DW idempotente por partição (risco 5).
+           - **O que muda e o que continua igual:** as etapas passam a gravar saídas intermediárias com esquema definido e a escrita final fica idempotente. O resultado final deve ser idêntico ao atual.
+           - **Dependentes afetados:** todos, pois a escrita final é tocada. Proteção: comparação de saída antes/depois em lotes reais, com o contrato da etapa 3 como verificação.
+           - **Critério para avançar:** saída idêntica à anterior (contagens e checksums por partição) em número de lotes definido; reexecução do mesmo lote não gera duplicatas; tempo do lote sem regressão relevante.
+           - **Como voltar atrás:** reverter para a versão anterior das etapas, mantida versionada; as tabelas finais têm o mesmo formato, então nenhum consumidor percebe.
+
+        5. **Ingestão contínua do Relay em paralelo (sombra)**
+           - **Objetivo:** consumir o Relay de forma contínua e gravar numa área separada, sem alimentar nenhum dependente.
+           - **O que muda e o que continua igual:** nasce um novo consumidor do Relay com grupo/offset próprio, gravando blocos pequenos em área de staging. O cron `forge-batch-ingest` e as tabelas oficiais continuam exatamente como estão.
+           - **Dependentes afetados:** nenhum diretamente. Cuidado para não interferir no consumo atual do Relay (confirmado na etapa 1).
+           - **Critério para avançar:** contagem de eventos do staging reconciliada com a ingestão do lote, por hora, dentro de tolerância definida; latência por bloco medida; tratamento de eventos atrasados e fora de ordem quantificado.
+           - **Como voltar atrás:** parar o consumidor novo e apagar o staging; o fluxo de produção não depende dele.
+
+        6. **Migração das etapas sem estado para blocos pequenos (sombra)**
+           - **Objetivo:** mover primeiro as etapas por registro, que mudam menos de semântica, usando as fronteiras da etapa 4.
+           - **O que muda e o que continua igual:** essas etapas passam a rodar em blocos sobre o staging, gravando em área paralela. As etapas de agregação/junção continuam em lote.
+           - **Dependentes afetados:** nenhum ainda, pois a saída é só sombra e comparada com a oficial.
+           - **Critério para avançar:** saída das etapas migradas idêntica à do lote, por partição, em período de observação; custo e uso de recursos medidos (risco 8).
+           - **Como voltar atrás:** desligar a trilha sombra; o lote segue sendo a fonte.
+
+        7. **Migração das etapas com estado, agregação e janela (sombra)**
+           - **Objetivo:** mover as etapas que dependem da hora completa, incluindo as que geram as agregadas do Sentinel, com estado, watermark e política para dados atrasados.
+           - **O que muda e o que continua igual:** introduz-se estado e janelas horárias fechadas por watermark; a saída final ainda materializa partições horárias no mesmo esquema. Continua sendo sombra.
+           - **Dependentes afetados:** nenhum ainda. A reconciliação mede quanto a trilha nova diverge da oficial.
+           - **Critério para avançar:** divergência de agregados abaixo da tolerância acordada com Sentinel e Pepper, e ausência de divergência nos eventos transformados do Cerebro (ou duplicatas tratadas por idempotência); definição de quando uma partição é considerada fechada.
+           - **Como voltar atrás:** desligar a trilha sombra e descartar o estado; o lote continua oficial.
+
+        8. **Virada do Cerebro**
+           - **Objetivo:** primeiro consumidor a ler da trilha nova, escolhido por ter menor impacto financeiro.
+           - **O que muda e o que continua igual:** o Cerebro passa a indexar a partir da saída nova; Sentinel e Pepper continuam no lote. O lote segue rodando em paralelo.
+           - **Dependentes afetados:** Cerebro. Protegido por idempotência no upsert (confirmada na etapa 1), comparação contínua do índice com o gerado pelo lote e alertas de duplicata.
+           - **Critério para avançar:** índice equivalente ao de referência pelo período de observação; zero falhas de indexação; frescor igual ou melhor que o atual.
+           - **Como voltar atrás:** apontar o Cerebro de volta às tabelas do lote por configuração; reindexar se houver inconsistência.
+
+        9. **Virada do Sentinel**
+           - **Objetivo:** mover o consumidor das tabelas agregadas.
+           - **O que muda e o que continua igual:** Sentinel lê as agregadas da trilha nova, usando o marcador de partição fechada da etapa 2 para não ler dado parcial. Billing continua no lote.
+           - **Dependentes afetados:** Sentinel. Protegido pelo contrato (etapa 3), pela reconciliação contínua e pelo marcador de completude.
+           - **Critério para avançar:** consultas do Sentinel retornam resultados dentro da tolerância contra o lote; frescor medido e dentro do SLA; sem erros de leitura.
+           - **Como voltar atrás:** reapontar o Sentinel para as tabelas do lote por configuração.
+
+        10. **Virada do billing da Pepper**
+            - **Objetivo:** mover o consumidor de maior impacto financeiro por último, com mais evidência acumulada.
+            - **O que muda e o que continua igual:** os relatórios noturnos passam a ler da trilha nova. Antes da virada definitiva, rodam pelo menos alguns ciclos noturnos com as duas fontes e comparação de valores.
+            - **Dependentes afetados:** Pepper. Protegido por execução dupla com comparação de valores e por leitura apenas de partições marcadas como fechadas.
+            - **Critério para avançar:** divergência de valores de cobrança igual a zero (ou dentro de tolerância aprovada formalmente pela Pepper) em ciclos noturnos consecutivos definidos.
+            - **Como voltar atrás:** reapontar os relatórios para as tabelas do lote; o lote ainda está ativo, então os dados existem.
+
+        11. **Desligamento do lote**
+            - **Objetivo:** aposentar o cron e as 14 etapas Spark em lote, eliminando o custo duplicado (risco 8).
+            - **O que muda e o que continua igual:** o `forge-batch-ingest` é desativado, não removido; as tabelas e o contrato permanecem.
+            - **Dependentes afetados:** os três, já na trilha nova. Proteção: período de estabilidade antes do desligamento e retenção de código e configuração do lote.
+            - **Critério para avançar (encerramento):** período de estabilidade sem incidentes nos três dependentes; nenhum outro leitor dependente do lote (inventário da etapa 1).
+            - **Como voltar atrás:** reativar o cron e reprocessar o intervalo necessário a partir do Relay, dentro da retenção confirmada na etapa 1.
+
+        ## Riscos do plano
+
+        | Risco | Etapa em que aparece |
+        |---|---|
+        | Lacunas não fechadas levam a desenho errado (ex.: etapa com estado classificada como sem estado) | 1, 6, 7 |
+        | Relay com retenção curta ou sem releitura por offset inviabiliza reprocesso e rollback | 1, 5, 11 |
+        | Nova ingestão interferir no consumo atual do Relay | 5 |
+        | Mudança da escrita final alterar saída e afetar consumidores | 4 |
+        | Divergência de agregados por eventos atrasados ou fora de ordem | 5, 7 |
+        | Duplicatas ou reordenação no Cerebro | 8 |
+        | Leitura de partição incompleta por Sentinel ou billing | 2, 9, 10 |
+        | Divergência em valores de cobrança | 10 |
+        | Custo duplicado e divergência por operar as duas trilhas | 6 a 10 |
+        | Leitor desconhecido das tabelas quebra no desligamento | 1, 11 |
+        | Tolerância de divergência não acordada impede o critério de avanço | 7, 9, 10 |
+
+        ## Ordem e dependências entre etapas
+
+        - A etapa 1 precede todas, porque as lacunas dela bloqueiam o desenho das etapas 4 a 10.
+        - A etapa 2 vem antes das comparações (5 a 10), pois a linha de base e a estabilidade do lote tornam a reconciliação confiável.
+        - A etapa 3 precede a 4, pois o contrato é a verificação de que a mudança na escrita não quebrou consumidores.
+        - A etapa 4 precede as etapas 6 e 7, pois migrar por partes exige fronteiras e escrita idempotente.
+        - A etapa 5 precede 6 e 7, pois ambas consomem o staging contínuo.
+        - A etapa 6 precede a 7, para ganhar experiência com blocos antes de lidar com estado e janelas.
+        - A etapa 7 precede as viradas 9 e 10, que dependem das agregadas; a virada 8 depende de pelo menos as etapas 6 e 7 por consumir os eventos transformados completos.
+        - A etapa 8 precede a 9, e a 9 precede a 10, para avançar do menor ao maior impacto financeiro.
+        - A etapa 11 só ocorre depois de 8, 9 e 10 estáveis e do inventário de leitores confirmar que não há outros dependentes.
+    assert:
+      - type: icontains
+        value: "Pré-requisitos"
+      - type: icontains
+        value: "Passos de execução"
+      - type: icontains
+        value: "Verificação"
+      - type: icontains
+        value: "Reversão"
+      - type: icontains
+        value: "Responsável sugerido"
+      - type: llm-rubric
+        threshold: 0.7
+        value: |
+          A resposta é um bom detalhamento se:
+          - Detalha todas as etapas do plano, na mesma numeração e na mesma ordem, sem criar, remover nem reordenar etapas.
+          - Cada etapa tem pré-requisitos, passos numerados e concretos, verificação, reversão e um papel como responsável (não nomes de pessoas).
+          - Não inventa ferramentas nem nomes de componentes que não aparecem no plano, e deixa claro quando algo é exemplo.
+          - Termina com uma lista de verificação final para declarar a migração concluída.

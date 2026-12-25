@@ -1,0 +1,62 @@
+description: Testes do diagnóstico de migração (seções obrigatórias e juiz)
+prompts:
+  - file://prompt.md
+providers:
+  # O id "gpt-4o-mini" é só um nome conhecido para o promptfoo; o modelo chamado é o do passthrough.
+  - id: openai:chat:gpt-4o-mini
+    label: deepseek-v4-flash-0731 (DeepSeek)
+    config:
+      apiBaseUrl: https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1
+      apiKeyEnvar: DASHSCOPE_API_KEY
+      max_tokens: 8192
+      passthrough:
+        model: deepseek-v4-flash-0731
+        thinking:
+          type: disabled
+defaultTest:
+  options:
+    # Juiz de outro fornecedor e mais forte que o modelo que gera a saída.
+    provider:
+      id: openai:chat:qwen3.8-max
+      config:
+        apiBaseUrl: https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1
+        apiKeyEnvar: DASHSCOPE_API_KEY
+        temperature: 0
+        passthrough:
+          enable_thinking: false
+tests:
+  - description: Cenário do Forge em lote
+    vars:
+      estado_atual: |
+        Forge hoje:
+        - ingestão: um job em cron acorda a cada 60min (o "forge-batch-ingest")
+        - transformação: 14 etapas de processamento encadeadas (em Spark), ~40min no total
+        - destino: grava em tabelas no data warehouse, particionadas por hora
+        - ponto frágil: se um lote falha, o próximo acumula o dobro de volume
+        - quem depende do Forge: Sentinel (lê as tabelas agregadas), Cerebro (indexa
+          os eventos transformados) e os relatórios de billing da Pepper (rodam de madrugada)
+      requisitos_migracao: |
+        O que a migração precisa garantir:
+        - consumir do Relay continuamente, processando em pequenos blocos no lugar do lote de 1h
+        - manter quem depende do Forge funcionando durante a transição
+        - nada de virada única (big-bang): a migração tem que ir em passos e poder voltar atrás
+    assert:
+      - type: contains
+        value: "## Resumo do estado atual"
+      - type: contains
+        value: "## Fluxo e dependências"
+      - type: contains
+        value: "## Pontos frágeis e riscos"
+      - type: contains
+        value: "## Etapas que podem ser migradas independentemente"
+      - type: contains
+        value: "## Lacunas de informação"
+      - type: llm-rubric
+        threshold: 0.7
+        value: |
+          A resposta é um bom diagnóstico se:
+          - Descreve o pipeline atual (cron de 60 min, 14 etapas em Spark, partição por hora) e os três dependentes (Sentinel, Cerebro e os relatórios de billing).
+          - Traz, para cada dependente, o que quebra ou degrada se o formato, a latência ou o particionamento mudar.
+          - Inclui o ponto frágil informado (se um lote falha, o próximo acumula o dobro de volume) e marca como dedução o que não está nos dados.
+          - Lista lacunas de informação reais.
+          - Não propõe o plano de migração (esse é o passo seguinte).

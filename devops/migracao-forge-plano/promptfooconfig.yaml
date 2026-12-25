@@ -1,0 +1,129 @@
+description: Testes do plano de migração (seções obrigatórias e juiz)
+prompts:
+  - file://prompt.md
+providers:
+  # O id "gpt-4o-mini" é só um nome conhecido para o promptfoo; o modelo chamado é o do passthrough.
+  - id: openai:chat:gpt-4o-mini
+    label: deepseek-v4-flash-0731 (DeepSeek)
+    config:
+      apiBaseUrl: https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1
+      apiKeyEnvar: DASHSCOPE_API_KEY
+      max_tokens: 8192
+      passthrough:
+        model: deepseek-v4-flash-0731
+        thinking:
+          type: disabled
+defaultTest:
+  options:
+    # Juiz de outro fornecedor e mais forte que o modelo que gera a saída.
+    provider:
+      id: openai:chat:qwen3.8-max
+      config:
+        apiBaseUrl: https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1
+        apiKeyEnvar: DASHSCOPE_API_KEY
+        temperature: 0
+        passthrough:
+          enable_thinking: false
+tests:
+  - description: Plano a partir do diagnóstico do Forge
+    vars:
+      diagnostico: |
+        # Diagnóstico técnico: Forge (passo 1)
+
+        Base: apenas o que consta em `<estado_atual>` e `<requisitos_migracao>`. Itens marcados **(dedução)** são inferências, não fatos informados.
+
+        ## Resumo do estado atual
+
+        O Forge é um pipeline batch horário: o cron `forge-batch-ingest` dispara a cada 60 min, 14 etapas Spark encadeadas rodam por ~40 min e o resultado é gravado em tabelas do data warehouse particionadas por hora. Três dependentes leem essa saída: Sentinel, Cerebro e os relatórios de billing da Pepper.
+
+        O que dificulta a migração:
+        - O contrato com os dependentes é implícito: formato das tabelas, partição horária e cadência de 1h. Mudar o consumo para o Relay em fluxo contínuo mexe nos três ao mesmo tempo.
+        - As 14 etapas são encadeadas, sem fronteiras de dados informadas entre elas.
+        - A recuperação de falhas é por acúmulo (o lote seguinte absorve o dobro), o que é uma semântica de batch que o modelo em blocos pequenos não reproduz.
+
+        ## Fluxo e dependências
+
+        Fluxo: Relay → `forge-batch-ingest` (cron 60 min) → 14 etapas Spark (~40 min) → tabelas no DW particionadas por hora → dependentes.
+
+        | Dependente | Lê o quê | Expectativa de atualização (informada) | O que quebra ou degrada se mudar |
+        |---|---|---|---|
+        | **Sentinel** | Tabelas agregadas | Não informada. **(dedução)** Defasagem de até ~1h40 hoje (60 min de intervalo + ~40 min de processamento) | **Formato/esquema:** leitura quebra se colunas ou tipos das agregadas mudarem. **Latência:** tende a melhorar, mas se houver lógica que assume "partição fechada" ela pode ler dados parciais. **Particionamento:** consultas por hora deixam de funcionar se a partição mudar. |
+        | **Cerebro** | Eventos transformados (indexa) | Não informada | **Formato:** falha de indexação ou índice inconsistente se o esquema do evento mudar. **Latência/entrega:** em blocos pequenos podem surgir duplicatas ou reordenação, e a indexação precisa ser idempotente (**dedução**, depende de como o Cerebro faz upsert). **Particionamento:** se ele descobre dados novos por partição horária, deixa de ver dados novos. |
+        | **Relatórios de billing da Pepper** | Tabelas, de madrugada (não se sabe quais) | Execução noturna; frescor exigido não informado | **Formato:** erro ou número errado em cobrança. **Particionamento/completude:** o relatório pode ler partições incompletas ou reprocessadas, gerando divergência de valores. Impacto financeiro direto. |
+
+        Observação: Sentinel lê dados **agregados**, Cerebro lê eventos **transformados** (granularidade de evento). Isso indica saídas distintas, mas não se sabe em qual das 14 etapas cada uma é produzida.
+
+        ## Pontos frágeis e riscos
+
+        | # | Item | Consequência | Gravidade |
+        |---|---|---|---|
+        | 1 | **Informado:** falha de lote faz o próximo acumular o dobro | O lote seguinte pode estourar os ~40 min de processamento e invadir a janela do próximo disparo. A falha tende a se propagar em cascata. | Alta |
+        | 2 | **(dedução)** Duração de ~40 min para 60 min de intervalo: folga de ~20 min | Qualquer lote com mais de 1,5x o volume normal ameaça a janela. O dobro por acúmulo já excede a janela se o tempo escalar linearmente. | Alta |
+        | 3 | **(dedução)** Cron sem mecanismo de coordenação informado | Pode haver execuções sobrepostas se um lote passar de 60 min, com risco de escrita concorrente nas mesmas partições. | Média |
+        | 4 | **(dedução)** 14 etapas encadeadas sem checkpoints informados | Falha em uma etapa tardia pode obrigar a reprocessar tudo. A migração parcial fica mais difícil sem pontos de corte claros. | Média |
+        | 5 | **(dedução)** Partição por hora combinada com reprocessamento | Se o reprocessamento sobrescrever partições, quem lê (Sentinel, Pepper) pode ver dados mudando. Se acrescentar, pode duplicar. Depende da idempotência, que não foi informada. | Alta |
+        | 6 | **(dedução)** Contrato implícito com os dependentes | Não há esquema ou SLA documentado nos dados. Mudanças podem quebrar consumidores sem aviso. | Alta |
+        | 7 | **(dedução)** Billing consome dados que podem estar incompletos em caso de lote falho ou atrasado | Risco de cobrança incorreta. A janela de madrugada ameniza, mas não elimina. | Alta |
+        | 8 | **(dedução)** Operar batch e streaming em paralelo na transição | Duplicidade de custo e risco de divergência entre as duas saídas, além de ser preciso reconciliá-las para poder voltar atrás. | Média |
+
+        ## Etapas que podem ser migradas independentemente
+
+        Os dados não detalham o conteúdo das 14 etapas, então esta seção é parcialmente dedutiva.
+
+        **Podem mudar sem arrastar as demais (dedução):**
+        - **Ingestão (consumo do Relay):** a troca do cron pelo consumo contínuo pode ser isolada se a saída continuar pousando num formato que a primeira etapa de transformação aceite. Exige um adaptador que reagrupe os blocos na forma esperada.
+        - **Cada consumidor, individualmente:** como Sentinel, Cerebro e Pepper leem saídas separadas, cada um pode ser movido para uma fonte nova em momentos diferentes, desde que a saída antiga continue sendo mantida em paralelo (requisito de manter dependentes funcionando e poder voltar atrás).
+        - **Etapas sem estado e sem agregação entre eventos (dedução):** tendem a migrar para processamento em blocos sem mudança semântica.
+
+        **Precisam mudar juntas (dedução):**
+        - **Etapas com agregação, junção ou janela temporal:** dependem de ter o conjunto completo de uma hora. Em blocos pequenos mudam de natureza (precisam de estado, watermark, tratamento de dados atrasados). Devem migrar com a etapa que produz as tabelas agregadas do Sentinel.
+        - **Sequências encadeadas que compartilham dados intermediários:** se uma etapa lê o resultado da anterior em disco ou em memória, as duas têm de migrar juntas ou ganhar uma interface entre elas.
+        - **Escrita no DW e a partição horária:** enquanto os dependentes lerem por hora, a saída final precisa continuar materializando partições horárias, o que acopla o fim do pipeline ao contrato antigo.
+
+        ## Lacunas de informação
+
+        **Dados e volume**
+        - Volume por hora (eventos e bytes), variação e picos. Sem isso, não dá para dimensionar blocos nem validar o risco de ~40 min com o dobro de carga.
+        - Taxa de eventos atrasados ou fora de ordem no Relay.
+
+        **Pipeline**
+        - O que cada uma das 14 etapas faz: quais têm estado, agregação ou junção, e quais são puramente por registro.
+        - Idempotência de cada etapa e da gravação no DW (sobrescreve ou acrescenta partição?).
+        - Onde há dados intermediários persistidos e se existem checkpoints.
+        - Se há controle de execução simultânea no cron e como o "dobro de volume" é determinado (por offset, por tempo?).
+        - Semântica de entrega do Relay: garantias (pelo menos uma vez, exatamente uma vez), retenção, capacidade de reler a partir de um offset.
+
+        **Dependentes**
+        - SLA ou expectativa de frescor de cada um (Sentinel e Cerebro em especial).
+        - Como cada um lê: por partição, por consulta, por varredura incremental? Quais tabelas e colunas exatamente.
+        - Se Cerebro tolera duplicatas e reordenação.
+        - Quais tabelas o billing da Pepper usa, a janela exata de execução e a tolerância a divergência.
+        - Se há outros leitores das tabelas além dos três citados.
+
+        **Operação**
+        - Esquemas atuais documentados ou testes de contrato.
+        - Mecanismo de observabilidade (alertas, métricas de atraso) e custo atual do cluster Spark.
+        - Como seria feita a reconciliação entre saída antiga e nova durante a operação em paralelo.
+      requisitos_migracao: |
+        O que a migração precisa garantir:
+        - consumir do Relay continuamente, processando em pequenos blocos no lugar do lote de 1h
+        - manter quem depende do Forge funcionando durante a transição
+        - nada de virada única (big-bang): a migração tem que ir em passos e poder voltar atrás
+    assert:
+      - type: contains
+        value: "## Estratégia"
+      - type: contains
+        value: "## Etapas"
+      - type: contains
+        value: "## Riscos do plano"
+      - type: contains
+        value: "## Ordem e dependências entre etapas"
+      - type: llm-rubric
+        threshold: 0.7
+        value: |
+          A resposta é um bom plano se:
+          - Divide a migração em várias etapas e não propõe virada única (big-bang).
+          - Cada etapa tem objetivo, o que muda, dependentes afetados, critério mensurável para avançar e como voltar atrás.
+          - Mantém Sentinel, Cerebro e o billing funcionando durante toda a transição.
+          - Usa as lacunas e os riscos do diagnóstico, por exemplo com uma etapa inicial de investigação.
+          - Não traz comandos nem passos operacionais detalhados (isso é do passo seguinte).
