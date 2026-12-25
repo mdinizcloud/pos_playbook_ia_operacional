@@ -29,6 +29,7 @@ _Nenhum prompt cadastrado ainda._
 Pipelines de CI/CD, containers, orquestração, infraestrutura como código, observabilidade, SRE e segurança operacional.
 
 - [triagem-de-pods](./devops/triagem-de-pods/) — Recebe um snapshot do Kubernetes e devolve a triagem dos pods problemáticos com causa provável e próxima ação.
+- [nota-de-triagem](./devops/nota-de-triagem/) — Transforma um alerta cru do Sentinel em uma nota de triagem padronizada de 5 campos.
 
 ### [Produtividade](./produtividade/)
 

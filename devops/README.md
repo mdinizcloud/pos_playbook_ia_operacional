@@ -22,3 +22,4 @@ Entram aqui prompts relacionados a:
 ## Prompts
 
 - [triagem-de-pods](./triagem-de-pods/) — Recebe um snapshot do Kubernetes e devolve a triagem dos pods problemáticos com causa provável e próxima ação.
+- [nota-de-triagem](./nota-de-triagem/) — Transforma um alerta cru do Sentinel em uma nota de triagem padronizada de 5 campos.
